@@ -1,0 +1,2723 @@
+<!doctype html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Investment Portfolio Dashboard — ข้อมูล ณ วันที่ 2 ธ.ค. 2569</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --bg-elevated: #111827;
+      --surface: #161f33;
+      --surface-hover: #1e2942;
+      --border: #26334d;
+      --border-subtle: #1d283e;
+      --ink: #f8fafc;
+      --ink-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --brand: #38bdf8;
+      --brand-strong: #0284c7;
+      --brand-ink: #082f49;
+      --accent: #818cf8;
+      --profit: #10b981;
+      --profit-bg: rgba(16, 185, 129, 0.14);
+      --profit-border: rgba(16, 185, 129, 0.35);
+      --loss: #f43f5e;
+      --loss-bg: rgba(244, 63, 94, 0.14);
+      --loss-border: rgba(244, 63, 94, 0.35);
+      --warning: #f59e0b;
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.45), 0 2px 6px -1px rgba(0, 0, 0, 0.3);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font-sans: "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(129, 140, 248, 0.08) 0px, transparent 50%);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header & Shell */
+    .app-header {
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: var(--space-4) var(--space-6);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0b0f19;
+      font-weight: 700;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .brand-subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .fx-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    .fx-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed var(--brand);
+      color: var(--brand);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      width: 68px;
+      text-align: right;
+      padding: 0 2px;
+    }
+
+    .fx-input:focus {
+      outline: none;
+      border-bottom-style: solid;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    /* Buttons & Segmented Controls */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover {
+      background: #7dd3fc;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      border-color: #3b4d71;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--loss-bg);
+      color: var(--loss);
+    }
+
+    .btn-edit-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+
+    .btn-edit-ghost:hover {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--brand);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--ink);
+    }
+
+    .seg-btn.active {
+      background: var(--surface-hover);
+      color: var(--brand);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Cards & Grid */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: var(--space-5);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .kpi-card {
+      background: linear-gradient(180deg, rgba(30, 41, 66, 0.7) 0%, rgba(22, 31, 51, 0.95) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--brand);
+      opacity: 0.75;
+    }
+
+    .kpi-card.kpi-profit::before {
+      background: var(--profit);
+    }
+
+    .kpi-card.kpi-loss::before {
+      background: var(--loss);
+    }
+
+    .kpi-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-main {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 4px 0;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-profit {
+      background: var(--profit-bg);
+      color: var(--profit);
+      border: 1px solid var(--profit-border);
+    }
+
+    .badge-loss {
+      background: var(--loss-bg);
+      color: var(--loss);
+      border: 1px solid var(--loss-border);
+    }
+
+    .badge-type-thai {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .badge-type-etf {
+      background: rgba(168, 85, 247, 0.14);
+      color: #c084fc;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+
+    .badge-type-stock {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .badge-type-cash {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    /* Charts Section */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: var(--space-6);
+    }
+
+    @media (max-width: 640px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: var(--space-4);
+      }
+      .header-inner {
+        padding: var(--space-3) var(--space-4);
+      }
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+
+    /* Panels (Quick Add / CSV & Image Import) */
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: var(--space-6);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-3);
+      margin-top: var(--space-3);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .input, .select, .textarea {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      transition: border-color 0.15s ease;
+      width: 100%;
+    }
+
+    .input.num-input {
+      font-family: var(--font-mono);
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .textarea {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    /* Table Styling */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      min-width: 240px;
+      flex: 1;
+      max-width: 360px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    th {
+      background: rgba(22, 31, 51, 0.9);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      user-select: none;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    th:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
+    }
+
+    th.sorted {
+      color: var(--brand);
+    }
+
+    th.text-right, td.text-right {
+      text-align: right;
+    }
+
+    th.text-center, td.text-center {
+      text-align: center;
+    }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--ink);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      transition: background 0.12s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(30, 41, 66, 0.55);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ticker-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ticker-symbol {
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ticker-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .inline-price-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      padding: 4px 8px;
+      width: 118px;
+      text-align: right;
+    }
+
+    .inline-price-input:focus {
+      outline: none;
+      border-color: var(--brand);
+    }
+
+    .alloc-bar-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .alloc-bar-bg {
+      width: 64px;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .alloc-bar-fill {
+      height: 100%;
+      background: var(--brand);
+      border-radius: 999px;
+    }
+
+    .text-profit {
+      color: var(--profit);
+    }
+
+    .text-loss {
+      color: var(--loss);
+    }
+
+    .helper-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .status-msg {
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .status-msg.show {
+      display: inline-block;
+    }
+
+    .status-msg.ok {
+      background: var(--profit-bg);
+      color: var(--profit);
+      border: 1px solid var(--profit-border);
+    }
+
+    .status-msg.err {
+      background: var(--loss-bg);
+      color: var(--loss);
+      border: 1px solid var(--loss-border);
+    }
+
+    .empty-state {
+      padding: var(--space-8);
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation & Global Controls -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="20" x2="12" y2="10"></line>
+            <line x1="18" y1="20" x2="18" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="16"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            Investment Portfolio Dashboard
+            <span class="badge badge-type-thai" style="font-size: 0.72rem;">ณ วันที่ 2 ธ.ค. 2569</span>
+          </div>
+          <div class="brand-subtitle">
+            <span>ข้อมูลพอร์ตจริงจากภาพถ่ายหน้าจอ: กองทุนรวมไทย (4 กองทุน) &amp; ETF ต่างประเทศ (4 สินทรัพย์)</span>
+            <span class="fx-pill" title="อัตราแลกเปลี่ยนอ้างอิงจากภาพพอร์ต ETF ณ 2 ธ.ค. 69 (ปรับแก้ได้)">
+              1 USD =
+              <input type="number" id="fxRateInput" class="fx-input" value="33.92" step="0.01" min="1" aria-label="อัตราแลกเปลี่ยน USD เป็น THB">
+              THB
+            </span>
+            <span id="lastUpdatedTimestamp" style="color: var(--brand); font-weight: 500; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 4px; background: rgba(56,189,248,0.12); padding: 2px 8px; border-radius: 6px;" title="เวลาอัปเดตราคาตลาดล่าสุด">
+              🕒 อัปเดตล่าสุด: 2 ธ.ค. 2569 09:35 น. (พอร์ตตั้งต้น)
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Currency Display Mode -->
+        <div class="segmented" role="group" aria-label="สกุลเงินที่แสดงผล">
+          <button type="button" class="seg-btn active" data-ccy="THB" id="btnCcyTHB">แสดงหน่วย THB (฿)</button>
+          <button type="button" class="seg-btn" data-ccy="USD" id="btnCcyUSD">แสดงหน่วย USD ($)</button>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="btnAiUpdate" title="ดึงราคาล่าสุดจากแหล่งข้อมูลจริง: ETF (Finnhub/Yahoo), NAV กองทุนไทย (SEC) และอัตราแลกเปลี่ยน">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          <span id="btnUpdateLabel">🔄 อัปเดตราคาล่าสุด (Real-time)</span>
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="btnResetBaseline" title="รีเซ็ตกลับเป็นข้อมูลจริงจากภาพที่อัปโหลด ณ 2 ธ.ค. 2569">
+          รีเซ็ตข้อมูลตั้งต้น (2 ธ.ค. 69)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- TAB SWITCHER FOR THE 3 DATASET SPLITS (RE-ORDERED 1, 2, 3 AS REQUESTED) -->
+    <section aria-label="สลับชุดข้อมูลหลัก">
+      <div class="card" style="padding: 10px; border-color: rgba(56, 189, 248, 0.35);">
+        <div style="font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-align: center; text-transform: uppercase; letter-spacing: 0.05em;">เลือกมุมมองชุดข้อมูลหลัก (Select Dataset Split View)</div>
+        <div class="segmented" id="portfolioViewTabs" style="display: flex; width: 100%; gap: 4px;" role="tablist">
+          <button type="button" class="seg-btn" data-view="THAI" style="flex: 1; text-align: center; padding: 12px; font-size: 0.92rem; font-weight: 600;" role="tab">
+            📈 1. กองทุนไทย (Thai Mutual Funds Only)
+          </button>
+          <button type="button" class="seg-btn" data-view="ETF" style="flex: 1; text-align: center; padding: 12px; font-size: 0.92rem; font-weight: 600;" role="tab">
+            🌎 2. ETF ต่างประเทศ (Foreign ETFs Only)
+          </button>
+          <button type="button" class="seg-btn active" data-view="ALL" style="flex: 1; text-align: center; padding: 12px; font-size: 0.92rem; font-weight: 600;" role="tab">
+            📂 3. รวมทั้งหมด (Combined Total Portfolio)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. KPI Summary Cards (These will dynamically show totals matching the selected tab!) -->
+    <section aria-label="สรุปภาพรวมพอร์ตการลงทุน">
+      <div class="kpi-grid">
+        <!-- Total Portfolio Value -->
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span id="lblTotalVal">มูลค่าพอร์ตรวม (Total Value)</span>
+            <span class="badge badge-type-thai" id="kpiAssetCountBadge">8 สินทรัพย์</span>
+          </div>
+          <div class="kpi-main num" id="kpiTotalValue">฿396,123.96</div>
+          <div class="kpi-sub">
+            <span id="kpiTotalValueSecondary" class="num">≈ $11,678.18 USD</span>
+            <span id="lblTotalValFooter">รวมทุกประเภทสินทรัพย์</span>
+          </div>
+        </div>
+
+        <!-- Total Cost -->
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span id="lblTotalCost">ต้นทุนรวม (Total Cost)</span>
+            <span style="font-size: 0.75rem; color: var(--muted);">เงินลงทุนตั้งต้น</span>
+          </div>
+          <div class="kpi-main num" id="kpiTotalCost">฿333,504.31</div>
+          <div class="kpi-sub">
+            <span id="kpiTotalCostSecondary" class="num">≈ $9,832.08 USD</span>
+            <span id="lblTotalCostFooter">กองทุนไทย + ETF ต่างประเทศ</span>
+          </div>
+        </div>
+
+        <!-- Total Net Profit / Loss -->
+        <div class="kpi-card kpi-profit" id="kpiPlCard">
+          <div class="kpi-label">
+            <span id="lblTotalPl">กำไร/ขาดทุนสุทธิ (Net P/L)</span>
+            <span class="badge badge-profit num" id="kpiPlPctBadge">+18.78%</span>
+          </div>
+          <div class="kpi-main num text-profit" id="kpiTotalPlValue">+฿62,619.65</div>
+          <div class="kpi-sub">
+            <span id="kpiTotalPlSecondary" class="num">≈ +$1,846.10 USD</span>
+            <span id="kpiBestAssetText">ทำกำไรสูงสุด: SCBSEMI(A)</span>
+          </div>
+        </div>
+
+        <!-- Breakdown by Portfolio Sub-Account (Matches Uploaded Screenshots) -->
+        <div class="kpi-card" id="kpiBreakdownCard">
+          <div class="kpi-label">
+            <span>แยกตามพอร์ต (ข้อมูลภาพถ่าย 2 ธ.ค. 69)</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; margin: 4px 0;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.86rem;">
+              <span style="color: var(--ink-secondary);">📈 พอร์ตกองทุนรวมไทย:</span>
+              <strong class="num" id="kpiThaiSubVal">฿351,956.57</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.86rem;">
+              <span style="color: var(--ink-secondary);">🌎 พอร์ต ETF ต่างประเทศ:</span>
+              <strong class="num" id="kpiEtfSubVal">$1,302.10 (฿44,167.39)</strong>
+            </div>
+          </div>
+          <div class="kpi-sub">
+            <span class="num text-profit" id="kpiThaiSubPl">กองทุนไทย: +฿62,558.26 (+21.62%)</span>
+            <span class="num text-profit" id="kpiEtfSubPl">ETF: +$1.81 (+0.14%)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Visualizations: Allocation Chart & P/L Bar Chart -->
+    <section class="charts-grid" aria-label="กราฟวิเคราะห์พอร์ต">
+      <!-- Allocation Donut Chart -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">กราฟสัดส่วนการถือครอง (Allocation Chart)</h2>
+            <p class="section-subtitle" id="allocChartDesc">วิเคราะห์น้ำหนักการลงทุนตามมูลค่าปัจจุบัน</p>
+          </div>
+          <div class="segmented" role="group" aria-label="มุมมองสัดส่วนการถือครอง">
+            <button type="button" class="seg-btn active" id="btnAllocByTicker">รายสินทรัพย์</button>
+            <button type="button" class="seg-btn" id="btnAllocByType">แยกตามประเภท</button>
+            <button type="button" class="seg-btn" id="btnAllocBySubCat">หมวดหมู่ย่อย</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="allocationChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Profit/Loss Comparison Bar Chart -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">กราฟเปรียบเทียบกำไร/ขาดทุนรายตัว (P/L Bar Chart)</h2>
+            <p class="section-subtitle">เปรียบเทียบผลตอบแทนสุทธิรายสินทรัพย์ (สีเขียว = กำไร, สีแดง = ขาดทุน)</p>
+          </div>
+          <div class="segmented" role="group" aria-label="รูปแบบกราฟกำไรขาดทุน">
+            <button type="button" class="seg-btn active" id="btnPlAmount">จำนวนเงิน</button>
+            <button type="button" class="seg-btn" id="btnPlPercent">เปอร์เซ็นต์ (%)</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="plBarChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Live price settings -->
+    <section class="card" aria-label="ตั้งค่าการอัปเดตราคาแบบเรียลไทม์">
+      <details id="liveSettings">
+        <summary class="section-title" style="cursor:pointer; list-style:none;">⚙️ ตั้งค่าแหล่งราคาแบบ Real-time <span class="section-subtitle" style="margin:0 0 0 8px;">(คลิกเพื่อเปิด/ปิด)</span></summary>
+        <p class="section-subtitle" style="margin:8px 0 12px;">ราคา ETF ดึงจาก Finnhub (ต้องมี API key ฟรี) หรือ Yahoo Finance · NAV กองทุนไทยดึงจาก SEC Open API (ต้องมี Subscription key ฟรี) · ถ้าเบราว์เซอร์บล็อก CORS ให้ใส่ Proxy URL (ดูไฟล์ price-proxy-worker.js) · คีย์ถูกเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="setFinnhubKey">Finnhub API key (ETF/หุ้นสหรัฐ)</label>
+            <input type="password" id="setFinnhubKey" class="input" autocomplete="off" placeholder="ไม่บังคับ ถ้าใช้ Yahoo ผ่าน Proxy">
+          </div>
+          <div class="field">
+            <label for="setSecKey">SEC Subscription key (NAV กองทุนไทย)</label>
+            <input type="password" id="setSecKey" class="input" autocomplete="off" placeholder="จาก secopendata.sec.or.th">
+          </div>
+          <div class="field">
+            <label for="setProxy">Proxy URL (ไม่บังคับ)</label>
+            <input type="text" id="setProxy" class="input" placeholder="https://xxx.workers.dev/?url={url}">
+          </div>
+          <div class="field">
+            <label for="setAutoMin">รีเฟรชราคา ETF อัตโนมัติ</label>
+            <select id="setAutoMin" class="select">
+              <option value="0">ปิด (กดปุ่มอัปเดตเอง)</option>
+              <option value="1">ทุก 1 นาที</option>
+              <option value="5">ทุก 5 นาที</option>
+              <option value="15">ทุก 15 นาที</option>
+            </select>
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500;">
+              <input type="checkbox" id="setUpdateFx" checked> อัปเดตอัตราแลกเปลี่ยน USD/THB ด้วย
+            </label>
+          </div>
+        </div>
+        <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-3);align-items:center;">
+          <button type="button" class="btn btn-secondary" id="btnSaveSettings">บันทึกการตั้งค่า</button>
+          <button type="button" class="btn btn-secondary" id="btnFindProjIds" title="ค้นหารหัสโครงการ SEC (proj_id) ของกองทุนไทยทุกตัวจากชื่อย่อ">ค้นหา proj_id กองทุนไทยอัตโนมัติ</button>
+          <span id="settingsStatus" class="status-msg"></span>
+        </div>
+        <div id="updateLog" style="margin-top:var(--space-3);font-size:0.82rem;color:var(--ink-secondary);display:none;"></div>
+      </details>
+    </section>
+
+    <!-- 3. Interactive Portfolio Table -->
+    <section class="card" aria-label="ตารางแสดงรายละเอียดสินทรัพย์ทั้งหมด">
+      <div class="table-toolbar">
+        <div>
+          <h2 class="section-title" id="tblSectionTitle">ตารางแสดงรายละเอียดสินทรัพย์ในพอร์ต (คลิกหัวตารางเพื่อเรียงลำดับ)</h2>
+          <p class="section-subtitle">สามารถแก้ไขจำนวนหน่วยและราคาปัจจุบันในตารางเพื่ออัปเดตพอร์ตแบบเรียลไทม์ หรือกดปุ่ม "แก้ไข" เพื่อปรับปรุงข้อมูล</p>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;">
+          <div class="segmented" id="filterTypeGroup" role="group" aria-label="กรองตามประเภทสินทรัพย์">
+            <button type="button" class="seg-btn active" data-filter="ALL">ทั้งหมด</button>
+            <button type="button" class="seg-btn" data-filter="กองทุนไทย">กองทุนไทย</button>
+            <button type="button" class="seg-btn" data-filter="ETF (ต่างประเทศ)">ETF ต่างประเทศ</button>
+            <button type="button" class="seg-btn" data-filter="หุ้น">หุ้น</button>
+            <button type="button" class="seg-btn" data-filter="เงินสด">เงินสด</button>
+          </div>
+
+          <div class="search-input-wrap">
+            <input type="search" id="searchInput" class="input" placeholder="ค้นหาชื่อสินทรัพย์ (เช่น SCBSEMI, QQQM)..." aria-label="ค้นหาชื่อสินทรัพย์">
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="portfolioTable">
+          <thead>
+            <tr>
+              <th data-sort="ticker">ชื่อสินทรัพย์ (Ticker) <span class="sort-indicator"></span></th>
+              <th data-sort="type">ประเภท <span class="sort-indicator"></span></th>
+              <th data-sort="currency" class="text-center">สกุลเงินตั้งต้น <span class="sort-indicator"></span></th>
+              <th data-sort="quantity" class="text-right">จำนวนหน่วย <span class="sort-indicator"></span></th>
+              <th data-sort="avgCost" class="text-right">ต้นทุนเฉลี่ย/หน่วย <span class="sort-indicator"></span></th>
+              <th data-sort="currentPrice" class="text-right">ราคาปัจจุบัน/หน่วย <span class="sort-indicator"></span></th>
+              <th data-sort="totalCost" class="text-right">ต้นทุนรวม <span class="sort-indicator"></span></th>
+              <th data-sort="currentValue" class="text-right sorted">มูลค่าปัจจุบัน <span class="sort-indicator">▼</span></th>
+              <th data-sort="plAmount" class="text-right">กำไร/ขาดทุน <span class="sort-indicator"></span></th>
+              <th data-sort="plPct" class="text-right">% กำไร/ขาดทุน <span class="sort-indicator"></span></th>
+              <th data-sort="allocation" class="text-right">สัดส่วนพอร์ต <span class="sort-indicator"></span></th>
+              <th class="text-center" style="cursor: default;">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="portfolioTableBody">
+            <!-- Populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Add/Update Asset & CSV / Screenshot Import -->
+    <section class="panel-grid" aria-label="เพิ่มแก้ไขสินทรัพย์และนำเข้าข้อมูล">
+      <!-- Form: Add / Update Asset in Real-Time -->
+      <div class="card">
+        <div class="section-header" style="margin-bottom: var(--space-2);">
+          <div>
+            <h2 class="section-title" id="formTitle">เพิ่ม / อัปเดตสินทรัพย์แบบเรียลไทม์</h2>
+            <p class="section-subtitle">เพิ่มรายชื่อสินทรัพย์ใหม่ หรือเลือกสินทรัพย์ที่มีอยู่เพื่อปรับปริมาณและราคา</p>
+          </div>
+          <span id="formStatus" class="status-msg"></span>
+        </div>
+
+        <form id="assetForm" novalidate>
+          <input type="hidden" id="editAssetId" value="">
+          <div class="form-grid">
+            <div class="field">
+              <label for="inputTicker">ชื่อสินทรัพย์ (Ticker) *</label>
+              <input type="text" id="inputTicker" class="input" placeholder="เช่น SCBSEMI(A), QQQM" list="knownTickers" required>
+              <datalist id="knownTickers">
+                <option value="SCBSEMI(A)">กองทุนไทย - หุ้นต่างประเทศ</option>
+                <option value="ES-USTECH">กองทุนไทย - หุ้นต่างประเทศ</option>
+                <option value="ES-GOLDSRMF">กองทุนไทย - RMF ทองคำ</option>
+                <option value="tsp3-balancer">กองทุนไทย - ttb smart port</option>
+                <option value="QQQM">ETF (ต่างประเทศ)</option>
+                <option value="VXUS">ETF (ต่างประเทศ)</option>
+                <option value="SCHD">ETF (ต่างประเทศ)</option>
+                <option value="VHT">ETF (ต่างประเทศ)</option>
+              </datalist>
+            </div>
+
+            <div class="field">
+              <label for="inputType">ประเภทสินทรัพย์ *</label>
+              <select id="inputType" class="select" required>
+                <option value="กองทุนไทย">กองทุนไทย</option>
+                <option value="ETF (ต่างประเทศ)">ETF (ต่างประเทศ)</option>
+                <option value="หุ้น">หุ้น</option>
+                <option value="เงินสด">เงินสด</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="inputCurrency">สกุลเงินที่กรอก *</label>
+              <select id="inputCurrency" class="select">
+                <option value="THB">THB (บาท)</option>
+                <option value="USD">USD (ดอลลาร์)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="inputQuantity">จำนวนหน่วย / หุ้น *</label>
+              <input type="text" inputmode="decimal" id="inputQuantity" class="input num-input" placeholder="1,000.0000" autocomplete="off" required>
+            </div>
+
+            <div class="field">
+              <label for="inputAvgCost">ต้นทุนเฉลี่ยต่อหน่วย *</label>
+              <input type="number" id="inputAvgCost" class="input num-input" placeholder="0.00" step="any" min="0" required>
+            </div>
+
+            <div class="field">
+              <label for="inputCurrentPrice">ราคาปัจจุบันต่อหน่วย *</label>
+              <input type="number" id="inputCurrentPrice" class="input num-input" placeholder="0.00" step="any" min="0" required>
+            </div>
+
+            <div class="field">
+              <label for="inputPriceProvider">แหล่งราคา</label>
+              <select id="inputPriceProvider" class="select">
+                <option value="auto">อัตโนมัติ (ตามประเภท)</option>
+                <option value="finnhub">Finnhub</option>
+                <option value="yahoo">Yahoo Finance</option>
+                <option value="sec">SEC NAV (กองทุนไทย)</option>
+                <option value="manual">กรอกเอง (ไม่ดึงอัตโนมัติ)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="inputPriceSymbol">Symbol / proj_id (ไม่บังคับ)</label>
+              <input type="text" id="inputPriceSymbol" class="input" placeholder="เช่น QQQM หรือ M0123_2560 หรือ M0123_2560|A (ระบุชนิดหน่วยลงทุน)">
+            </div>
+
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="inputSubCategory">หมวดหมู่ย่อย / หมายเหตุ (ไม่บังคับ)</label>
+              <input type="text" id="inputSubCategory" class="input" placeholder="เช่น กองทุนหุ้นที่ลงทุนในต่างประเทศ, กองทุนรวมเพื่อการเลี้ยงชีพ, US ETF">
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4);">
+            <button type="button" class="btn btn-secondary" id="btnCancelEdit" style="display: none;">ยกเลิกการแก้ไข</button>
+            <button type="submit" class="btn btn-primary" id="btnSubmitAsset">บันทึกและอัปเดตพอร์ตทันที</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- CSV Paste & Image Upload Support -->
+      <div class="card">
+        <div class="section-header" style="margin-bottom: var(--space-2);">
+          <div>
+            <h2 class="section-title">วางข้อมูล CSV</h2>
+            <p class="section-subtitle">คอลัมน์ CSV: ชื่อสินทรัพย์ (Ticker), ประเภท, จำนวนหุ้น, ต้นทุนเฉลี่ย, ราคาปัจจุบัน [, สกุลเงิน THB/USD]</p>
+          </div>
+          <span id="csvStatus" class="status-msg"></span>
+        </div>
+
+        <div class="field">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label for="csvTextarea">วางข้อมูล CSV ที่นี่</label>
+            <button type="button" class="btn btn-secondary" id="btnFillCurrentCsv" style="padding: 3px 8px; font-size: 0.75rem;">
+              ดึงข้อมูลพอร์ตปัจจุบันเป็น CSV
+            </button>
+          </div>
+          <textarea id="csvTextarea" class="textarea" placeholder="Ticker,ประเภท,จำนวนหุ้น,ต้นทุนเฉลี่ย,ราคาปัจจุบัน,สกุลเงิน&#10;SCBSEMI(A),กองทุนไทย,1,135000.00,168936.58,THB&#10;QQQM,ETF (ต่างประเทศ),1,521.51,517.20,USD"></textarea>
+        </div>
+
+        <div style="display: flex; gap: var(--space-2); margin-top: var(--space-3); flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary" id="btnImportCsvReplace">นำเข้า CSV (แทนที่พอร์ตเดิม)</button>
+          <button type="button" class="btn btn-secondary" id="btnImportCsvMerge">นำเข้า CSV (รวมกับพอร์ตเดิม)</button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ============================================================================
+    // 1. VERIFIED BASELINE DATA FROM UPLOADED IMAGES (AS OF 2 DEC 2569 / 2026)
+    // ============================================================================
+    const DEFAULT_FX_RATE = 33.92; // From S__104431620.jpg: 1 USD = 33.92 THB (2 ธ.ค. 69 - 09:35 น.)
+
+    const BASELINE_PORTFOLIO = [
+      // Thai Mutual Funds (from S__34357253_0.jpg, S__34357254_0.jpg, S__34357255_0.jpg)
+      // Total Thai Funds = 351,956.57 THB | Total Profit = +62,558.26 THB (+21.62%)
+      {
+        id: "asset-scbsemi",
+        ticker: "SCBSEMI(A)",
+        type: "กองทุนไทย",
+        subCategory: "กองทุนหุ้นที่ลงทุนในต่างประเทศ (30 พ.ย. 69)",
+        currency: "THB",
+        quantity: 6063.6592,
+        avgCost: 22.2638,
+        currentPrice: 27.8605
+      },
+      {
+        id: "asset-ustech",
+        ticker: "ES-USTECH",
+        type: "กองทุนไทย",
+        subCategory: "กองทุนหุ้นที่ลงทุนในต่างประเทศ (30 พ.ย. 69)",
+        currency: "THB",
+        quantity: 936.2489,
+        avgCost: 19.2257,
+        currentPrice: 21.1626
+      },
+      {
+        id: "asset-goldsrmf",
+        ticker: "ES-GOLDSRMF",
+        type: "กองทุนไทย",
+        subCategory: "กองทุนรวมเพื่อการเลี้ยงชีพ (1 ธ.ค. 69)",
+        currency: "THB",
+        quantity: 2704.1586,
+        avgCost: 18.49,
+        currentPrice: 18.2367
+      },
+      {
+        id: "asset-tsp3",
+        ticker: "tsp3-balancer",
+        type: "กองทุนไทย",
+        subCategory: "ttb smart port (30 พ.ย. 69)",
+        currency: "THB",
+        quantity: 9332.3173,
+        avgCost: 9.258,
+        currentPrice: 12.204
+      },
+      // Foreign ETFs (from S__104431620.jpg - 2 ธ.ค. 69 09:35 น.)
+      // Total Foreign ETFs = 1,302.10 USD (≈ 44,167.39 THB) | Cost = 1,300.29 USD | Profit = +1.81 USD (+0.14%)
+      {
+        id: "asset-qqqm",
+        ticker: "QQQM",
+        type: "ETF (ต่างประเทศ)",
+        subCategory: "US ETF (สัดส่วนในพอร์ต ETF 39.72%)",
+        currency: "USD",
+        quantity: 1.8749228,
+        avgCost: 278.1501,
+        currentPrice: 275.85
+      },
+      {
+        id: "asset-vxus",
+        ticker: "VXUS",
+        type: "ETF (ต่างประเทศ)",
+        subCategory: "Vanguard Intl Stock ETF (สัดส่วนในพอร์ต ETF 30.96%)",
+        currency: "USD",
+        quantity: 4.9919863,
+        avgCost: 81.6168,
+        currentPrice: 80.76
+      },
+      {
+        id: "asset-schd",
+        ticker: "SCHD",
+        type: "ETF (ต่างประเทศ)",
+        subCategory: "Schwab US Dividend Equity ETF (สัดส่วน in ETF 18.14%)",
+        currency: "USD",
+        quantity: 6.6848974,
+        avgCost: 33.7422,
+        currentPrice: 35.33
+      },
+      {
+        id: "asset-vht",
+        ticker: "VHT",
+        type: "ETF (ต่างประเทศ)",
+        subCategory: "Vanguard Health Care ETF (สัดส่วน in ETF 11.18%)",
+        currency: "USD",
+        quantity: 0.4329042,
+        avgCost: 336.772,
+        currentPrice: 336.28
+      }
+    ];
+
+    // ============================================================================
+    // 2. APPLICATION STATE & STORAGE HELPERS
+    // ============================================================================
+    const STORAGE_KEY = "portfolio_dashboard_2dec2569_v4";
+
+    let state = {
+      assets: [],
+      displayCurrency: "THB", // "THB" or "USD"
+      fxRate: DEFAULT_FX_RATE,
+      activeView: "ALL",      // "ALL" (รวมทั้งหมด) | "THAI" (กองทุนไทย) | "ETF" (ETF ต่างประเทศ)
+      allocMode: "ticker",    // "ticker" | "type" | "subCat"
+      plChartMode: "amount",  // "amount" | "percent"
+      filterType: "ALL",
+      searchQuery: "",
+      sortField: "currentValue",
+      sortAsc: false,
+      lastUpdate: null,       // { text, level: "ok" | "warn" } — เวลาอัปเดตราคาล่าสุดจริง
+      projIdCache: {},        // ชื่อย่อกองทุน (lowercase) -> proj_id ของ SEC
+      settings: { finnhubKey: "", secKey: "", proxy: "", autoMin: 0, updateFx: true }
+    };
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.assets)) {   // พอร์ตว่างที่ผู้ใช้ลบเองก็ต้องจำไว้
+            state.assets = parsed.assets;
+            state.fxRate = Number(parsed.fxRate) || DEFAULT_FX_RATE;
+            state.activeView = parsed.activeView || "ALL";
+            state.displayCurrency = parsed.displayCurrency === "USD" ? "USD" : "THB";
+            state.lastUpdate = parsed.lastUpdate || null;
+            state.projIdCache = parsed.projIdCache || {};
+            if (parsed.settings) state.settings = Object.assign({}, state.settings, parsed.settings);
+            return;
+          }
+        }
+      } catch (e) {
+        // Fallback to in-memory baseline
+      }
+      state.assets = JSON.parse(JSON.stringify(BASELINE_PORTFOLIO));
+      state.fxRate = DEFAULT_FX_RATE;
+      state.activeView = "ALL";
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          assets: state.assets,
+          fxRate: state.fxRate,
+          activeView: state.activeView,
+          displayCurrency: state.displayCurrency,
+          lastUpdate: state.lastUpdate,
+          projIdCache: state.projIdCache,
+          settings: state.settings
+        }));
+      } catch (e) {
+        // Ignore sandbox errors
+      }
+    }
+
+    // ---- Thai date/time helpers
+    const TH_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+    function thDate(d) {
+      return `${d.getDate()} ${TH_MONTHS[d.getMonth()]} ${d.getFullYear() + 543}`;
+    }
+    function thStamp(d = new Date()) {
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `${thDate(d)} ${hh}:${mm} น.`;
+    }
+
+    function renderTimestamp() {
+      const el = document.getElementById("lastUpdatedTimestamp");
+      const lu = state.lastUpdate;
+      if (!lu) {
+        el.textContent = "🕒 อัปเดตล่าสุด: 2 ธ.ค. 2569 09:35 น. (พอร์ตตั้งต้น)";
+        el.style.background = "rgba(56,189,248,0.12)";
+        el.style.color = "var(--brand)";
+      } else {
+        el.textContent = `🕒 อัปเดตล่าสุด: ${lu.text}`;
+        const ok = lu.level === "ok";
+        el.style.background = ok ? "rgba(16,185,129,0.15)" : "rgba(245,158,11,0.15)";
+        el.style.color = ok ? "var(--profit)" : "var(--warning)";
+      }
+    }
+
+    // ปรับชื่อประเภทจาก CSV/ฟอร์มให้ตรงกับค่ามาตรฐานที่ระบบใช้กรอง
+    function normalizeType(t) {
+      const raw = String(t || "").trim();
+      const x = raw.toLowerCase();
+      if (!x) return "หุ้น";
+      if (x.includes("etf")) return "ETF (ต่างประเทศ)";
+      if (x.includes("กองทุน") || x.includes("fund")) return "กองทุนไทย";
+      if (x.includes("เงินสด") || x === "cash") return "เงินสด";
+      if (x.includes("หุ้น") || x === "stock" || x === "equity") return "หุ้น";
+      return raw;
+    }
+
+    // ============================================================================
+    // 3. FORMATTING HELPERS
+    // ============================================================================
+    const numFmt = new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function formatNumber(val) {
+      const n = Number(val) || 0;
+      return numFmt.format(n);
+    }
+
+    function formatMoney(val, ccy = state.displayCurrency, showPlus = false) {
+      const n = Number(val) || 0;
+      const sym = ccy === "USD" ? "$" : "฿";
+      const absStr = numFmt.format(Math.abs(n));
+      if (n < -0.0001) return `-${sym}${absStr}`;
+      if (showPlus && n > 0.0001) return `+${sym}${absStr}`;
+      return `${sym}${absStr}`;
+    }
+
+    // Custom formattter for decimal values depending on scale (like quantity shares)
+    function formatDecimals(val, maxDec = 4) {
+      const n = Number(val) || 0;
+      return n.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: maxDec
+      });
+    }
+
+    // จำนวนหน่วย: คั่นหลักพันด้วย , และคงทศนิยมเดิมทุกหลัก
+    function fmtQty(n) {
+      const num = Number(n);
+      if (!isFinite(num)) return "";
+      let str = String(num);
+      if (/e/i.test(str)) str = num.toFixed(10).replace(/\.?0+$/, "");
+      const parts = str.split(".");
+      return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (parts[1] !== undefined ? "." + parts[1] : "");
+    }
+
+    function parseQty(str) {
+      return parseFloat(String(str || "").replace(/,/g, ""));
+    }
+
+    // จัดรูปแบบช่องกรอกจำนวนหน่วยขณะพิมพ์ โดยรักษาตำแหน่งเคอร์เซอร์
+    function formatQtyInput(el) {
+      const raw = el.value;
+      const pos = el.selectionStart === null ? raw.length : el.selectionStart;
+      const digitsBefore = raw.slice(0, pos).replace(/[^0-9.]/g, "").length;
+      let clean = raw.replace(/[^0-9.]/g, "");
+      const dot = clean.indexOf(".");
+      if (dot !== -1) clean = clean.slice(0, dot + 1) + clean.slice(dot + 1).replace(/\./g, "");
+      const parts = clean.split(".");
+      const out = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (parts[1] !== undefined ? "." + parts[1] : "");
+      el.value = out;
+      let cnt = 0, np = 0;
+      for (; np < out.length && cnt < digitsBefore; np++) {
+        if (/[0-9.]/.test(out[np])) cnt++;
+      }
+      try { el.setSelectionRange(np, np); } catch (e) { /* ignore */ }
+    }
+
+    function formatPercent(val, showPlus = true) {
+      const n = Number(val) || 0;
+      const absStr = numFmt.format(Math.abs(n));
+      if (n < -0.0001) return `-${absStr}%`;
+      if (showPlus && n > 0.0001) return `+${absStr}%`;
+      return `${absStr}%`;
+    }
+
+    // ============================================================================
+    // 4. DATA DERIVATION WITH MULTIPLE PORTFOLIO SPLITS (ALL, THAI, ETF)
+    // ============================================================================
+    function convertAmount(amount, fromCcy, toCcy) {
+      if (fromCcy === toCcy) return amount;
+      if (fromCcy === "USD" && toCcy === "THB") return amount * state.fxRate;
+      if (fromCcy === "THB" && toCcy === "USD") return amount / state.fxRate;
+      return amount;
+    }
+
+    function computeEnrichedPortfolio() {
+      const targetCcy = state.displayCurrency;
+
+      // 1. First, calculate absolute metrics for ALL items to get global context
+      const allRowsEnriched = state.assets.map(item => {
+        const qty = Number(item.quantity) || 0;
+        const avgCostNative = Number(item.avgCost) || 0;
+        const priceNative = Number(item.currentPrice) || 0;
+
+        const totalCostNative = qty * avgCostNative;
+        const currentValueNative = qty * priceNative;
+        const plNative = currentValueNative - totalCostNative;
+        const plPct = totalCostNative > 0 ? (plNative / totalCostNative) * 100 : 0;
+
+        const avgCost = convertAmount(avgCostNative, item.currency, targetCcy);
+        const currentPrice = convertAmount(priceNative, item.currency, targetCcy);
+        const totalCost = convertAmount(totalCostNative, item.currency, targetCcy);
+        const currentValue = convertAmount(currentValueNative, item.currency, targetCcy);
+        const plAmount = currentValue - totalCost;
+
+        return {
+          ...item,
+          qty,
+          avgCostNative,
+          priceNative,
+          totalCostNative,
+          currentValueNative,
+          plNative,
+          avgCost,
+          currentPrice,
+          totalCost,
+          currentValue,
+          plAmount,
+          plPct,
+          allocation: 0,
+          subAllocation: 0 // allocation within its specific sub-portfolio
+        };
+      });
+
+      const globalTotalVal = allRowsEnriched.reduce((s, r) => s + r.currentValue, 0);
+
+      // 2. Filter rows according to the ACTIVE view split requested by user (1. กองทุนไทย, 2. ETF, 3. รวมทั้งหมด)
+      let activeRows = [];
+      if (state.activeView === "THAI") {
+        activeRows = allRowsEnriched.filter(r => r.type === "กองทุนไทย");
+      } else if (state.activeView === "ETF") {
+        activeRows = allRowsEnriched.filter(r => r.type === "ETF (ต่างประเทศ)");
+      } else {
+        activeRows = allRowsEnriched; // ALL
+      }
+
+      const activeTotalVal = activeRows.reduce((s, r) => s + r.currentValue, 0);
+      const activeTotalCost = activeRows.reduce((s, r) => s + r.totalCost, 0);
+      const activeTotalPl = activeTotalVal - activeTotalCost;
+      const activeTotalPlPct = activeTotalCost > 0 ? (activeTotalPl / activeTotalCost) * 100 : 0;
+
+      // 3. Compute allocation percentages
+      activeRows.forEach(r => {
+        r.allocation = globalTotalVal > 0 ? (r.currentValue / globalTotalVal) * 100 : 0;
+        r.subAllocation = activeTotalVal > 0 ? (r.currentValue / activeTotalVal) * 100 : 0;
+      });
+
+      return {
+        rows: activeRows,
+        allRows: allRowsEnriched,
+        totalValDisplay: activeTotalVal,
+        totalCostDisplay: activeTotalCost,
+        totalPlDisplay: activeTotalPl,
+        totalPlPct: activeTotalPlPct,
+        globalTotalVal
+      };
+    }
+
+    // ============================================================================
+    // 5. CHART RENDERERS (Chart.js)
+    // ============================================================================
+    let allocChartInstance = null;
+    let plChartInstance = null;
+
+    // VERIFIED CHART COLORS DEFINITION
+    const CHART_COLORS = [
+      "#38bdf8", // Sky blue
+      "#818cf8", // Indigo
+      "#c084fc", // Purple
+      "#2dd4bf", // Teal
+      "#f472b6", // Pink
+      "#fbbf24", // Amber
+      "#60a5fa", // Blue
+      "#a3e635", // Lime
+      "#fb7185", // Rose
+      "#94a3b8"  // Slate
+    ];
+
+    function colorAt(i) {
+      return i < CHART_COLORS.length ? CHART_COLORS[i] : `hsl(${(i * 47) % 360} 65% 60%)`;
+    }
+
+    function getTypeBadgeClass(type) {
+      if (type.includes("กองทุนไทย")) return "badge-type-thai";
+      if (type.includes("ETF")) return "badge-type-etf";
+      if (type.includes("หุ้น")) return "badge-type-stock";
+      return "badge-type-cash";
+    }
+
+    function renderCharts(portfolioData) {
+      if (typeof Chart === "undefined") return;
+
+      const ccy = state.displayCurrency;
+      const rows = portfolioData.rows;
+
+      // --- 1. Allocation Donut Chart ---
+      let allocLabels = [];
+      let allocValues = [];
+
+      if (state.allocMode === "ticker") {
+        const sortedByVal = [...rows].sort((a, b) => b.currentValue - a.currentValue);
+        allocLabels = sortedByVal.map(r => r.ticker);
+        allocValues = sortedByVal.map(r => r.currentValue);
+      } else if (state.allocMode === "type") {
+        const groupMap = {};
+        rows.forEach(r => {
+          groupMap[r.type] = (groupMap[r.type] || 0) + r.currentValue;
+        });
+        allocLabels = Object.keys(groupMap);
+        allocValues = allocLabels.map(k => groupMap[k]);
+      } else {
+        // Sub-category
+        const groupMap = {};
+        rows.forEach(r => {
+          let label = r.type;
+          if (r.subCategory && r.subCategory.includes("กองทุนหุ้นที่ลงทุนในต่างประเทศ")) {
+            label = "กองทุนหุ้นต่างประเทศ (ไทย)";
+          } else if (r.subCategory && r.subCategory.includes("กองทุนรวมเพื่อการเลี้ยงชีพ")) {
+            label = "กองทุนรวมเพื่อการเลี้ยงชีพ (RMF)";
+          } else if (r.subCategory && r.subCategory.includes("ttb smart port")) {
+            label = "ttb smart port";
+          } else if (r.type === "ETF (ต่างประเทศ)") {
+            label = "ETF ต่างประเทศ (USD)";
+          }
+          groupMap[label] = (groupMap[label] || 0) + r.currentValue;
+        });
+        allocLabels = Object.keys(groupMap);
+        allocValues = allocLabels.map(k => groupMap[k]);
+      }
+
+      const allocCtx = document.getElementById("allocationChart").getContext("2d");
+      if (allocChartInstance) allocChartInstance.destroy();
+
+      allocChartInstance = new Chart(allocCtx, {
+        type: "doughnut",
+        data: {
+          labels: allocLabels,
+          datasets: [{
+            data: allocValues,
+            backgroundColor: allocLabels.map((_, i) => colorAt(i)),
+            borderColor: "#161f33",
+            borderWidth: 2,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          plugins: {
+            legend: {
+              position: "right",
+              labels: {
+                color: "#cbd5e1",
+                font: { family: "'IBM Plex Sans Thai', sans-serif", size: 12 },
+                padding: 12,
+                usePointStyle: true,
+                pointStyle: "circle"
+              }
+            },
+            tooltip: {
+              backgroundColor: "#0f172a",
+              titleColor: "#f8fafc",
+              bodyColor: "#cbd5e1",
+              borderColor: "#26334d",
+              borderWidth: 1,
+              padding: 10,
+              callbacks: {
+                label: function(ctx) {
+                  const val = ctx.parsed || 0;
+                  const total = portfolioData.totalValDisplay || 1;
+                  const pct = (val / total) * 100;
+                  return ` ${ctx.label}: ${formatMoney(val, ccy)} (${formatNumber(pct)}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // --- 2. P/L Comparison Bar Chart ---
+      const sortedForPl = [...rows].sort((a, b) => {
+        return state.plChartMode === "amount"
+          ? b.plAmount - a.plAmount
+          : b.plPct - a.plPct;
+      });
+
+      const plLabels = sortedForPl.map(r => r.ticker);
+      const plValues = sortedForPl.map(r =>
+        state.plChartMode === "amount" ? Number(r.plAmount.toFixed(2)) : Number(r.plPct.toFixed(2))
+      );
+      const plBgColors = plValues.map(v => v >= 0 ? "rgba(16, 185, 129, 0.78)" : "rgba(244, 63, 94, 0.78)");
+      const plBorderColors = plValues.map(v => v >= 0 ? "#10b981" : "#f43f5e");
+
+      const plCtx = document.getElementById("plBarChart").getContext("2d");
+      if (plChartInstance) plChartInstance.destroy();
+
+      plChartInstance = new Chart(plCtx, {
+        type: "bar",
+        data: {
+          labels: plLabels,
+          datasets: [{
+            label: state.plChartMode === "amount" ? `กำไร/ขาดทุน (${ccy})` : "% กำไร/ขาดทุน",
+            data: plValues,
+            backgroundColor: plBgColors,
+            borderColor: plBorderColors,
+            borderWidth: 1.5,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#0f172a",
+              titleColor: "#f8fafc",
+              bodyColor: "#cbd5e1",
+              borderColor: "#26334d",
+              borderWidth: 1,
+              padding: 10,
+              callbacks: {
+                label: function(ctx) {
+                  const item = sortedForPl[ctx.dataIndex];
+                  return [
+                    ` กำไร/ขาดทุน: ${formatMoney(item.plAmount, ccy, true)} (${formatPercent(item.plPct)})`,
+                    ` มูลค่าปัจจุบัน: ${formatMoney(item.currentValue, ccy)}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: "#cbd5e1",
+                font: { family: "'JetBrains Mono', monospace", size: 11 }
+              },
+              grid: { color: "rgba(38, 51, 77, 0.35)" }
+            },
+            y: {
+              ticks: {
+                color: "#94a3b8",
+                font: { family: "'JetBrains Mono', monospace", size: 11 },
+                callback: function(value) {
+                  if (state.plChartMode === "percent") return formatNumber(value) + "%";
+                  return (ccy === "USD" ? "$" : "฿") + formatNumber(value);
+                }
+              },
+              grid: { color: "rgba(38, 51, 77, 0.55)" }
+            }
+          }
+        }
+      });
+    }
+
+    // ============================================================================
+    // 6. UI RENDER ENGINE & UPDATES
+    // ============================================================================
+    function renderDashboard() {
+      const data = computeEnrichedPortfolio();
+      const ccy = state.displayCurrency;
+      const altCcy = ccy === "THB" ? "USD" : "THB";
+
+      // 1. Dynamic Titles for Selected View
+      let viewTitlePrefix = "พอร์ตรวมทั้งหมด (Combined Portfolio)";
+      let viewTitleSubtitle = "รวมทุกประเภทสินทรัพย์";
+      if (state.activeView === "THAI") {
+        viewTitlePrefix = "พอร์ตกองทุนไทย (Thai Mutual Funds Only)";
+        viewTitleSubtitle = "เฉพาะรายการกองทุนรวมสัญชาติไทย";
+      } else if (state.activeView === "ETF") {
+        viewTitlePrefix = "พอร์ต ETF ต่างประเทศ (Foreign ETFs Only)";
+        viewTitleSubtitle = "เฉพาะรายการ ETF สากลในหน่วย USD";
+      }
+
+      document.getElementById("lblTotalVal").textContent = `มูลค่า: ${viewTitlePrefix}`;
+      document.getElementById("lblTotalValFooter").textContent = viewTitleSubtitle;
+      document.getElementById("lblTotalCost").textContent = `ต้นทุนรวม: ${viewTitlePrefix}`;
+      document.getElementById("lblTotalCostFooter").textContent = `ต้นทุนสะสมเฉพาะในพอร์ตย่อยนี้`;
+      document.getElementById("lblTotalPl").textContent = `กำไร/ขาดทุนสุทธิ: ${viewTitlePrefix}`;
+      document.getElementById("allocChartDesc").textContent = `วิเคราะห์สัดส่วนภายใน ${viewTitlePrefix}`;
+      document.getElementById("tblSectionTitle").textContent = `ตารางแสดงรายละเอียด: ${viewTitlePrefix}`;
+
+      // 2. Main Stat Updates
+      document.getElementById("kpiAssetCountBadge").textContent = `${data.rows.length} สินทรัพย์`;
+      document.getElementById("kpiTotalValue").textContent = formatMoney(data.totalValDisplay, ccy);
+      const totalValAlt = convertAmount(data.totalValDisplay, ccy, altCcy);
+      document.getElementById("kpiTotalValueSecondary").textContent = `≈ ${formatMoney(totalValAlt, altCcy)} ${altCcy}`;
+
+      document.getElementById("kpiTotalCost").textContent = formatMoney(data.totalCostDisplay, ccy);
+      const totalCostAlt = convertAmount(data.totalCostDisplay, ccy, altCcy);
+      document.getElementById("kpiTotalCostSecondary").textContent = `≈ ${formatMoney(totalCostAlt, altCcy)} ${altCcy}`;
+
+      const plCard = document.getElementById("kpiPlCard");
+      const plEl = document.getElementById("kpiTotalPlValue");
+      const plBadge = document.getElementById("kpiPlPctBadge");
+      const isProfit = data.totalPlDisplay >= -0.0001;
+
+      plCard.className = `kpi-card ${isProfit ? "kpi-profit" : "kpi-loss"}`;
+      plEl.className = `kpi-main num ${isProfit ? "text-profit" : "text-loss"}`;
+      plEl.textContent = formatMoney(data.totalPlDisplay, ccy, true);
+
+      plBadge.className = `badge num ${isProfit ? "badge-profit" : "badge-loss"}`;
+      plBadge.textContent = formatPercent(data.totalPlPct, true);
+
+      const totalPlAlt = convertAmount(data.totalPlDisplay, ccy, altCcy);
+      document.getElementById("kpiTotalPlSecondary").textContent = `≈ ${formatMoney(totalPlAlt, altCcy, true)} ${altCcy}`;
+
+      // Best performer
+      if (data.rows.length > 0) {
+        const best = [...data.rows].sort((a, b) => b.plAmount - a.plAmount)[0];
+        document.getElementById("kpiBestAssetText").textContent = `ทำกำไรสูงสุดในหน้านี้: ${best.ticker} (${formatPercent(best.plPct)})`;
+      } else {
+        document.getElementById("kpiBestAssetText").textContent = "-";
+      }
+
+      // 3. Keep Sub-account breakdowns for comparison reference
+      const thaiRows = data.allRows.filter(r => r.type === "กองทุนไทย");
+      const etfRows = data.allRows.filter(r => r.type === "ETF (ต่างประเทศ)");
+
+      const thaiValThb = thaiRows.reduce((s, r) => s + convertAmount(r.currentValueNative, r.currency, "THB"), 0);
+      const thaiCostThb = thaiRows.reduce((s, r) => s + convertAmount(r.totalCostNative, r.currency, "THB"), 0);
+      const thaiPlThb = thaiValThb - thaiCostThb;
+      const thaiPlPct = thaiCostThb > 0 ? (thaiPlThb / thaiCostThb) * 100 : 0;
+
+      const etfValUsd = etfRows.reduce((s, r) => s + convertAmount(r.currentValueNative, r.currency, "USD"), 0);
+      const etfCostUsd = etfRows.reduce((s, r) => s + convertAmount(r.totalCostNative, r.currency, "USD"), 0);
+      const etfPlUsd = etfValUsd - etfCostUsd;
+      const etfPlPct = etfCostUsd > 0 ? (etfPlUsd / etfCostUsd) * 100 : 0;
+      const etfValThb = etfValUsd * state.fxRate;
+
+      document.getElementById("kpiThaiSubVal").textContent = `฿${formatNumber(thaiValThb)}`;
+      document.getElementById("kpiEtfSubVal").textContent = `$${formatNumber(etfValUsd)} (฿${formatNumber(etfValThb)})`;
+
+      const thaiPlEl = document.getElementById("kpiThaiSubPl");
+      thaiPlEl.className = `num ${thaiPlThb >= 0 ? "text-profit" : "text-loss"}`;
+      thaiPlEl.textContent = `กองทุนไทย: ${formatMoney(thaiPlThb, "THB", true)} (${formatPercent(thaiPlPct)})`;
+
+      const etfPlEl = document.getElementById("kpiEtfSubPl");
+      etfPlEl.className = `num ${etfPlUsd >= 0 ? "text-profit" : "text-loss"}`;
+      etfPlEl.textContent = `ETF: ${formatMoney(etfPlUsd, "USD", true)} (${formatPercent(etfPlPct)})`;
+
+      // 4. Render Table and Charts with Selected Subset
+      document.getElementById("filterTypeGroup").style.display = state.activeView === "ALL" ? "" : "none";
+      renderTable(data.rows, ccy);
+      renderCharts(data);
+    }
+
+    function renderTable(rows, ccy) {
+      const tbody = document.getElementById("portfolioTableBody");
+      const q = state.searchQuery.trim().toLowerCase();
+
+      let filtered = rows.filter(r => {
+        const effFilter = state.activeView === "ALL" ? state.filterType : "ALL";
+        if (effFilter !== "ALL" && r.type !== effFilter) return false;
+        if (q && !r.ticker.toLowerCase().includes(q) && !(r.subCategory || "").toLowerCase().includes(q) && !r.type.toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const field = state.sortField;
+        let va = a[field];
+        let vb = b[field];
+        if (typeof va === "string") {
+          return state.sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+        }
+        return state.sortAsc ? va - vb : vb - va;
+      });
+
+      // Update sort header indicators
+      document.querySelectorAll("#portfolioTable thead th[data-sort]").forEach(th => {
+        const f = th.getAttribute("data-sort");
+        const ind = th.querySelector(".sort-indicator");
+        if (f === state.sortField) {
+          th.classList.add("sorted");
+          if (ind) ind.textContent = state.sortAsc ? "▲" : "▼";
+        } else {
+          th.classList.remove("sorted");
+          if (ind) ind.textContent = "";
+        }
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" class="empty-state">ไม่พบรายการสินทรัพย์ตามเงื่อนไขที่ค้นหา</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const isPos = r.plAmount >= -0.0001;
+        const plClass = isPos ? "text-profit" : "text-loss";
+        const badgeClass = getTypeBadgeClass(r.type);
+        const nativeSym = r.currency === "USD" ? "$" : "฿";
+
+        // Display relative allocation within this portfolio view
+        const displayAlloc = r.subAllocation;
+
+        return `
+          <tr>
+            <td>
+              <div class="ticker-cell">
+                <div class="ticker-symbol">${escapeHtml(r.ticker)}</div>
+                <div class="ticker-sub">${escapeHtml(r.subCategory || r.type)}</div>
+              </div>
+            </td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(r.type)}</span></td>
+            <td class="text-center num">${escapeHtml(r.currency)}</td>
+            <td class="text-right num">
+              <input type="text" inputmode="decimal" class="inline-price-input" style="width: 130px;"
+                value="${fmtQty(r.qty)}"
+                data-action="inline-qty" data-id="${r.id}"
+                aria-label="จำนวนหน่วยของ ${escapeHtml(r.ticker)}"
+                title="แก้ไขจำนวนหน่วยได้ทันที">
+            </td>
+            <td class="text-right num">
+              <div>${formatMoney(r.avgCost, ccy)}</div>
+              ${r.currency !== ccy ? `<div class="ticker-sub">${nativeSym}${formatDecimals(r.avgCostNative)} ${r.currency}</div>` : ""}
+            </td>
+            <td class="text-right num">
+              <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px;">
+                <div style="display: flex; align-items: center; gap: 4px;">
+                  <span style="font-size: 0.75rem; color: var(--muted);">${nativeSym}</span>
+                  <input type="number" class="inline-price-input"
+                    value="${Number(r.priceNative.toFixed(5))}" step="any" min="0"
+                    data-action="inline-price" data-id="${r.id}"
+                    aria-label="ราคาปัจจุบันของ ${escapeHtml(r.ticker)} (${r.currency})"
+                    title="แก้ไขราคาปัจจุบัน (${r.currency}) แบบเรียลไทม์">
+                </div>
+                ${r.currency !== ccy ? `<div class="ticker-sub">≈ ${formatMoney(r.currentPrice, ccy)}</div>` : ""}
+                <div class="ticker-sub" title="แหล่งและเวลาของราคาล่าสุด">${escapeHtml(r.priceNote || "ข้อมูลตั้งต้น (ภาพพอร์ต 2 ธ.ค. 69)")}</div>
+              </div>
+            </td>
+            <td class="text-right num">${formatMoney(r.totalCost, ccy)}</td>
+            <td class="text-right num" style="font-weight: 700;">
+              <div>${formatMoney(r.currentValue, ccy)}</div>
+              ${r.currency !== ccy ? `<div class="ticker-sub">${nativeSym}${formatDecimals(r.currentValueNative)} ${r.currency}</div>` : ""}
+            </td>
+            <td class="text-right num ${plClass}" style="font-weight: 600;">
+              <div>${formatMoney(r.plAmount, ccy, true)}</div>
+              ${r.currency !== ccy ? `<div class="ticker-sub">${formatMoney(r.plNative, r.currency, true)}</div>` : ""}
+            </td>
+            <td class="text-right num">
+              <span class="badge ${isPos ? "badge-profit" : "badge-loss"}">${formatPercent(r.plPct, true)}</span>
+            </td>
+            <td class="text-right num">
+              <div class="alloc-bar-wrap">
+                <span title="สัดส่วนภายในชุดข้อมูลที่เลือก">${formatNumber(displayAlloc)}%</span>
+                <div class="alloc-bar-bg">
+                  <div class="alloc-bar-fill" style="width: ${Math.min(100, Math.max(0, displayAlloc))}%;"></div>
+                </div>
+              </div>
+            </td>
+            <td class="text-center">
+              <button type="button" class="btn btn-edit-ghost" data-action="edit" data-id="${r.id}" title="แก้ไขรายการนี้">แก้ไข</button>
+              <button type="button" class="btn btn-danger-ghost" data-action="delete" data-id="${r.id}" title="ลบรายการนี้">ลบ</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ============================================================================
+    // 7. EVENT HANDLERS & INTERACTIONS
+    // ============================================================================
+    function showFeedback(elId, msg, isError = false) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `status-msg show ${isError ? "err" : "ok"}`;
+      setTimeout(() => {
+        el.classList.remove("show");
+      }, 3600);
+    }
+
+    // MAIN DATA SPLIT SWITCHER (RE-ORDERED AND STABLE)
+    document.querySelectorAll("#portfolioViewTabs .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#portfolioViewTabs .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeView = btn.getAttribute("data-view");
+
+        // Sync local table filter type if helpful
+        if (state.activeView === "THAI") {
+          state.filterType = "ALL"; // reset to see all Thai funds
+          document.querySelectorAll("#filterTypeGroup .seg-btn").forEach(b => {
+            b.classList.toggle("active", b.getAttribute("data-filter") === "ALL");
+          });
+        } else if (state.activeView === "ETF") {
+          state.filterType = "ALL"; // reset to see all USD ETFs
+          document.querySelectorAll("#filterTypeGroup .seg-btn").forEach(b => {
+            b.classList.toggle("active", b.getAttribute("data-filter") === "ALL");
+          });
+        }
+
+        saveState();
+        renderDashboard();
+      });
+    });
+
+    // Currency Switcher
+    document.getElementById("btnCcyTHB").addEventListener("click", () => {
+      state.displayCurrency = "THB";
+      document.getElementById("btnCcyTHB").classList.add("active");
+      document.getElementById("btnCcyUSD").classList.remove("active");
+      saveState();
+      renderDashboard();
+    });
+
+    document.getElementById("btnCcyUSD").addEventListener("click", () => {
+      state.displayCurrency = "USD";
+      document.getElementById("btnCcyUSD").classList.add("active");
+      document.getElementById("btnCcyTHB").classList.remove("active");
+      saveState();
+      renderDashboard();
+    });
+
+    // FX Rate Change
+    document.getElementById("fxRateInput").addEventListener("input", (e) => {
+      const val = parseFloat(e.target.value);
+      if (val > 0) {
+        state.fxRate = val;
+        saveState();
+        renderDashboard();
+      }
+    });
+
+    // Allocation Chart Mode Switcher
+    function setAllocMode(mode, activeBtnId) {
+      state.allocMode = mode;
+      ["btnAllocByTicker", "btnAllocByType", "btnAllocBySubCat"].forEach(id => {
+        document.getElementById(id).classList.toggle("active", id === activeBtnId);
+      });
+      renderDashboard();
+    }
+
+    document.getElementById("btnAllocByTicker").addEventListener("click", () => setAllocMode("ticker", "btnAllocByTicker"));
+    document.getElementById("btnAllocByType").addEventListener("click", () => setAllocMode("type", "btnAllocByType"));
+    document.getElementById("btnAllocBySubCat").addEventListener("click", () => setAllocMode("subCat", "btnAllocBySubCat"));
+
+    // P/L Chart Mode Switcher
+    document.getElementById("btnPlAmount").addEventListener("click", () => {
+      state.plChartMode = "amount";
+      document.getElementById("btnPlAmount").classList.add("active");
+      document.getElementById("btnPlPercent").classList.remove("active");
+      renderDashboard();
+    });
+
+    document.getElementById("btnPlPercent").addEventListener("click", () => {
+      state.plChartMode = "percent";
+      document.getElementById("btnPlPercent").classList.add("active");
+      document.getElementById("btnPlAmount").classList.remove("active");
+      renderDashboard();
+    });
+
+    // ============================================================================
+    // LIVE PRICE ENGINE — ดึงราคาจริง (ไม่มีการสุ่ม/จำลองราคา)
+    //   ETF / หุ้นสหรัฐ (USD) : Finnhub (ต้องมี key) → Yahoo Finance
+    //   กองทุนไทย (THB)        : SEC Open API v2 /fund/daily-info/nav (NAV รายวัน)
+    //   USD/THB                : Frankfurter (ECB) → open.er-api.com
+    // รายการที่ดึงไม่สำเร็จ "คงราคาเดิมไว้" และแสดงเหตุผลในกล่องบันทึกผล
+    // ============================================================================
+    const FETCH_TIMEOUT_MS = 15000;
+    const SEC_BASE = "https://api.sec.or.th";
+    const MAX_JUMP_PCT = 40; // ราคาใหม่ต่างจากเดิมเกินนี้ → ไม่อัปเดตอัตโนมัติ (กัน symbol ผิด)
+    let updating = false;
+    let autoTimer = null;
+
+    function proxied(url) {
+      const t = (state.settings.proxy || "").trim();
+      if (!t) return null;
+      return t.includes("{url}") ? t.replace("{url}", encodeURIComponent(url)) : t + encodeURIComponent(url);
+    }
+
+    async function fetchJson(url, headers) {
+      const attempt = async (u) => {
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+        try {
+          const res = await fetch(u, { headers: headers || {}, signal: ctrl.signal });
+          if (!res.ok) {
+            const e = new Error(`HTTP ${res.status}${res.status === 401 || res.status === 403 ? " (ตรวจสอบ API key)" : ""}`);
+            e.http = res.status;
+            throw e;
+          }
+          return await res.json();
+        } finally {
+          clearTimeout(tm);
+        }
+      };
+      try {
+        return await attempt(url);
+      } catch (err) {
+        const px = proxied(url);
+        if (px && !err.http) return await attempt(px); // ลองผ่าน Proxy เมื่อเป็นปัญหาเครือข่าย/CORS
+        if (!err.http) {
+          err.message = err.name === "AbortError"
+            ? "หมดเวลารอการตอบกลับ"
+            : "เชื่อมต่อไม่ได้ (อาจติด CORS — ลองตั้ง Proxy URL ในส่วนตั้งค่า)";
+        }
+        throw err;
+      }
+    }
+
+    // ---- Market quotes (USD)
+    async function quoteFinnhub(sym) {
+      const key = (state.settings.finnhubKey || "").trim();
+      if (!key) throw new Error("ยังไม่ได้ใส่ Finnhub key");
+      const j = await fetchJson(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(key)}`);
+      if (!j || !(Number(j.c) > 0)) throw new Error(`ไม่พบราคาของ ${sym}`);
+      return { price: Number(j.c), when: j.t ? new Date(j.t * 1000) : new Date(), source: "Finnhub" };
+    }
+
+    async function quoteYahoo(sym) {
+      const j = await fetchJson(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1d`);
+      const m = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta;
+      if (!m || !(Number(m.regularMarketPrice) > 0)) throw new Error(`ไม่พบราคาของ ${sym}`);
+      return { price: Number(m.regularMarketPrice), when: m.regularMarketTime ? new Date(m.regularMarketTime * 1000) : new Date(), source: "Yahoo" };
+    }
+
+    async function quoteMarket(sym, provider) {
+      let order;
+      if (provider === "finnhub") order = ["finnhub"];
+      else if (provider === "yahoo") order = ["yahoo"];
+      else order = (state.settings.finnhubKey || "").trim() ? ["finnhub", "yahoo"] : ["yahoo"];
+      const errs = [];
+      for (const p of order) {
+        try { return p === "finnhub" ? await quoteFinnhub(sym) : await quoteYahoo(sym); }
+        catch (e) { errs.push(`${p}: ${e.message}`); }
+      }
+      throw new Error(errs.join(" | "));
+    }
+
+    // ---- SEC NAV (THB)
+    // หมายเหตุ: ชื่อย่อกองทุนหนึ่งชื่ออาจมีหลายชนิดหน่วยลงทุน (เช่น SCBSEMI → SCBSEMI(A), ...) แต่ละชนิดมี NAV ของตัวเอง
+    const BASELINE_FUND_NAV_ASOF = "2026-12-01"; // NAV ของกองทุนไทยในข้อมูลตั้งต้น (ภาพพอร์ต 2 ธ.ค. 69)
+
+    function secHeaders() {
+      const k = (state.settings.secKey || "").trim();
+      if (!k) throw new Error("ยังไม่ได้ใส่ SEC Subscription key");
+      return { "Ocp-Apim-Subscription-Key": k };
+    }
+
+    function pickList(j) {
+      if (Array.isArray(j)) return j;
+      if (j && typeof j === "object") {
+        for (const k of ["data", "items", "results", "records", "content"]) if (Array.isArray(j[k])) return j[k];
+      }
+      return [];
+    }
+
+    function nextCursorOf(j) {
+      return j && !Array.isArray(j) ? (j.next_cursor || j.nextCursor || null) : null;
+    }
+
+    function bkkToday() { return new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); }
+    function addDays(iso, n) {
+      const d = new Date(iso + "T00:00:00Z");
+      d.setUTCDate(d.getUTCDate() + n);
+      return d.toISOString().slice(0, 10);
+    }
+    function normCls(x) { return String(x || "").toLowerCase().replace(/\s+/g, ""); }
+    function rowClass(r) { return String(r.class_abbr_name || r.fund_class_name || r.class_name || r.share_class || "").trim(); }
+    function clsMatches(cls, tokens) {
+      const c = normCls(cls);
+      return tokens.some(w => w && (c === w || c.endsWith("(" + w + ")") || c.endsWith("-" + w)));
+    }
+    function classTokens(ticker) {
+      const t = [normCls(ticker)];
+      const m = /\(([^)]+)\)\s*$/.exec(ticker || "");
+      if (m) t.push(normCls(m[1]));
+      return t;
+    }
+    function baseName(ticker) { return String(ticker || "").trim().toLowerCase().replace(/\s*\([^)]*\)\s*$/, ""); }
+
+    // อ่านผลแบบแบ่งหน้า (page_size สูงสุด 100 + next_cursor) จนครบ
+    async function secPaged(path, params, onPage, maxPages) {
+      let cursor = null, prev = null, pages = 0;
+      do {
+        const qs = new URLSearchParams(Object.assign({}, params, { page_size: "100" }));
+        if (cursor) qs.set("next_cursor", cursor);
+        const j = await fetchJson(`${SEC_BASE}${path}?${qs.toString()}`, secHeaders());
+        pages++;
+        onPage(pickList(j), pages);
+        prev = cursor;
+        cursor = nextCursorOf(j);
+      } while (cursor && cursor !== prev && pages < maxPages);
+      return pages;
+    }
+
+    function resolveFund(asset) {
+      const sym = (asset.priceSymbol || "").trim();
+      if (sym) {
+        const [p, c] = sym.split("|");
+        return { projIds: [p.trim()], tokens: c ? [normCls(c)] : classTokens(asset.ticker) };
+      }
+      let entry = state.projIdCache[(asset.ticker || "").trim().toLowerCase()];
+      if (typeof entry === "string") entry = [{ p: entry, c: "" }]; // รองรับแคชรุ่นเก่า
+      if (!Array.isArray(entry) || entry.length === 0) {
+        throw new Error(`ยังไม่พบ proj_id ของ ${asset.ticker} ในรายชื่อ SEC — กด 'ค้นหา proj_id' อีกครั้ง, ลองเปลี่ยนชื่อ Ticker เป็น ${baseName(asset.ticker).toUpperCase()}, หรือกรอก proj_id ในฟอร์มแก้ไข`);
+      }
+      const tokens = classTokens(asset.ticker);
+      const byCls = entry.filter(e => e.c && clsMatches(e.c, tokens));
+      const cands = byCls.length ? byCls : entry;
+      return { projIds: [...new Set(cands.map(e => e.p))], tokens };
+    }
+
+    function pickClassRows(rows, tokens, projId) {
+      const classes = [...new Set(rows.map(rowClass).filter(Boolean))];
+      if (classes.length <= 1) return { rows, cls: classes[0] || "" };
+      const matched = rows.filter(r => clsMatches(rowClass(r), tokens));
+      const mc = [...new Set(matched.map(rowClass))];
+      if (mc.length === 1) return { rows: matched, cls: mc[0] };
+      throw new Error(`${projId} มีหลายชนิดหน่วยลงทุน (${classes.slice(0, 8).join(", ")}) ระบุในช่อง Symbol เป็น "${projId}|ชื่อชนิด" เช่น ${projId}|${classes[0]}`);
+    }
+
+    async function secNavFor(asset) {
+      const { projIds, tokens } = resolveFund(asset);
+      const end = bkkToday();
+      const start = addDays(end, -14);
+      let best = null, lastErr = null;
+      for (const projId of projIds.slice(0, 4)) {
+        try {
+          const all = [];
+          const pages = await secPaged("/v2/fund/daily-info/nav",
+            { proj_id: projId, start_nav_date: start, end_nav_date: end },
+            rows => all.push(...rows), 10);
+          const valid = all.filter(r => Number(r.last_val) > 0 && r.nav_date);
+          if (!valid.length) throw new Error(`ไม่พบ NAV ช่วง ${start} ถึง ${end} ของ ${projId}`);
+          const picked = pickClassRows(valid, tokens, projId);
+          const latest = picked.rows.slice().sort((x, y) => String(y.nav_date).localeCompare(String(x.nav_date)))[0];
+          const dateStr = String(latest.nav_date).slice(0, 10);
+          const cand = {
+            price: Number(latest.last_val), dateStr, dateOnly: true, source: "SEC NAV",
+            when: new Date(dateStr + "T00:00:00"), cls: picked.cls,
+            meta: `${all.length} แถว/${pages} หน้า · SEC มีข้อมูลถึง ${thDate(new Date(dateStr + "T00:00:00"))}`,
+            stale: dateStr < addDays(end, -5), projId
+          };
+          if (!best || cand.dateStr > best.dateStr) best = cand;
+        } catch (e) { lastErr = e; }
+      }
+      if (!best) throw lastErr || new Error("ไม่พบ NAV");
+      return best;
+    }
+
+    // ค้นหา proj_id จากชื่อย่อ (รองรับชื่อที่มีวงเล็บชนิดหน่วยลงทุน เช่น SCBSEMI(A) → ค้นด้วย SCBSEMI ด้วย)
+    async function findProjIds(onProgress, onlyMissing) {
+      const wanted = state.assets
+        .filter(a => a.type === "กองทุนไทย" && !(a.priceSymbol || "").trim())
+        .map(a => ({ t: a.ticker.trim().toLowerCase(), b: baseName(a.ticker) }))
+        .filter(w => !onlyMissing || state.projIdCache[w.t] === undefined);
+      if (wanted.length === 0) return { found: 0, missing: [], detail: [] };
+      const found = {};
+      const seen = new Set();
+      let page = 0, cursor = null, prev = null;
+      do {
+        const qs = new URLSearchParams({ page_size: "100" });
+        if (cursor) qs.set("next_cursor", cursor);
+        const j = await fetchJson(`${SEC_BASE}/v2/fund/general-info/profiles?${qs.toString()}`, secHeaders());
+        pickList(j).forEach(r => {
+          if (!r.proj_id) return;
+          const ab = String(r.proj_abbr_name || "").trim().toLowerCase();
+          const cls = rowClass(r);
+          wanted.forEach(w => {
+            if (ab === w.t || ab === w.b || normCls(cls) === normCls(w.t)) {
+              const key = w.t + "|" + r.proj_id + "|" + cls;
+              if (seen.has(key)) return;
+              seen.add(key);
+              (found[w.t] = found[w.t] || []).push({ p: r.proj_id, c: cls });
+            }
+          });
+        });
+        prev = cursor;
+        cursor = nextCursorOf(j);
+        page++;
+        if (onProgress) onProgress(page, Object.keys(found).length, wanted.length);
+      } while (cursor && cursor !== prev && page < 300);
+      wanted.forEach(w => { state.projIdCache[w.t] = found[w.t] || []; });
+      saveState();
+      return {
+        found: Object.keys(found).length,
+        missing: wanted.filter(w => !found[w.t]).map(w => w.t),
+        detail: Object.keys(found).map(t => `${t}: ${found[t].length} ชนิด`)
+      };
+    }
+
+    // ---- FX
+    async function fetchFx() {
+      const tries = [
+        async () => {
+          const j = await fetchJson("https://api.frankfurter.dev/v1/latest?base=USD&symbols=THB");
+          const r = j && j.rates && Number(j.rates.THB);
+          if (!(r > 0)) throw new Error("ไม่มีอัตรา THB");
+          return { rate: r, source: "Frankfurter/ECB" };
+        },
+        async () => {
+          const j = await fetchJson("https://open.er-api.com/v6/latest/USD");
+          const r = j && j.rates && Number(j.rates.THB);
+          if (!(r > 0)) throw new Error("ไม่มีอัตรา THB");
+          return { rate: r, source: "open.er-api.com" };
+        }
+      ];
+      const errs = [];
+      for (const t of tries) {
+        try { return await t(); } catch (e) { errs.push(e.message); }
+      }
+      throw new Error(errs.join(" | "));
+    }
+
+    // ---- Orchestrator
+    function assetKind(a) {
+      const prov = a.priceProvider || "auto";
+      if (prov === "manual") return "manual";
+      if (prov === "sec") return "sec";
+      if (prov === "finnhub" || prov === "yahoo") return "market";
+      if (a.type === "กองทุนไทย") return "sec";
+      if (a.type === "เงินสด") return "manual";
+      return "market";
+    }
+
+    async function pool(items, limit, worker) {
+      const queue = items.slice();
+      await Promise.all(Array.from({ length: Math.min(limit, queue.length) }, async () => {
+        while (queue.length) await worker(queue.shift());
+      }));
+    }
+
+    function renderUpdateLog(lines) {
+      const box = document.getElementById("updateLog");
+      box.style.display = lines.length ? "block" : "none";
+      box.innerHTML = lines.map(l =>
+        `<div style="padding:2px 0;color:${l.ok === true ? "var(--profit)" : l.ok === false ? "var(--loss)" : l.ok === "warn" ? "var(--warning)" : "var(--muted)"};">${l.ok === true ? "✓" : l.ok === false ? "✗" : l.ok === "warn" ? "⚠" : "–"} ${escapeHtml(l.text)}</div>`
+      ).join("");
+    }
+
+    async function refreshPrices(scope, silent) {
+      if (updating) return;
+      updating = true;
+      const btn = document.getElementById("btnAiUpdate");
+      const label = document.getElementById("btnUpdateLabel");
+      const origLabel = label.textContent;
+      btn.disabled = true;
+      btn.style.opacity = "0.75";
+      label.textContent = "⏳ กำลังดึงราคา…";
+
+      const log = [];
+      let okCount = 0, tryCount = 0, skipCount = 0;
+
+      try {
+        // ค้นหา proj_id อัตโนมัติ 1 ครั้ง สำหรับกองทุนที่ยังไม่เคยถูกค้น
+        if (scope === "all" && (state.settings.secKey || "").trim()) {
+          const needs = state.assets.some(a => assetKind(a) === "sec" && !(a.priceSymbol || "").trim()
+            && state.projIdCache[(a.ticker || "").trim().toLowerCase()] === undefined);
+          if (needs) {
+            label.textContent = "⏳ กำลังค้นหา proj_id…";
+            try {
+              const r = await findProjIds(null, true);
+              log.push({ ok: null, text: `ค้นหา proj_id อัตโนมัติ: พบ ${r.found} กองทุน${r.missing.length ? ` · ไม่พบ ${r.missing.join(", ")}` : ""}` });
+            } catch (e) {
+              log.push({ ok: false, text: `ค้นหา proj_id ไม่สำเร็จ: ${e.message}` });
+            }
+            label.textContent = "⏳ กำลังดึงราคา…";
+          }
+        }
+
+        const jobs = [];
+        state.assets.forEach(a => {
+          const kind = assetKind(a);
+          if (kind === "manual") { if (scope === "all") log.push({ ok: null, text: `${a.ticker} — ตั้งเป็นกรอกเอง ข้ามการอัปเดต` }); return; }
+          if (scope === "market" && kind === "sec") return; // NAV กองทุนออกวันละครั้ง ไม่ต้องดึงถี่
+          jobs.push({ a, kind });
+        });
+
+        await pool(jobs, 3, async ({ a, kind }) => {
+          tryCount++;
+          try {
+            let q;
+            if (kind === "sec") {
+              if (a.currency !== "THB") throw new Error("NAV จาก SEC ใช้ได้กับสินทรัพย์สกุล THB เท่านั้น");
+              q = await secNavFor(a);
+              // ไม่ยอมให้ NAV ที่เก่ากว่าราคาที่มีอยู่ มาทับค่าใหม่กว่า
+              const asOf = a.priceAsOf || (!a.priceNote && a.type === "กองทุนไทย" ? BASELINE_FUND_NAV_ASOF : "");
+              if (asOf && q.dateStr < asOf) {
+                const skip = new Error(`SEC ยังไม่มี NAV ใหม่กว่า ${thDate(q.when)} (ราคาที่มีอยู่เป็นของ ${thDate(new Date(asOf + "T00:00:00"))}) — คงราคาเดิมไว้ [${q.meta}]`);
+                skip.skipInfo = true;
+                throw skip;
+              }
+              a.priceAsOf = q.dateStr;
+            } else {
+              if (a.currency !== "USD") throw new Error("ราคาตลาดรองรับเฉพาะสินทรัพย์สกุล USD");
+              const sym = (a.priceSymbol || "").trim() || a.ticker.trim();
+              q = await quoteMarket(sym, a.priceProvider || "auto");
+            }
+            const old = Number(a.currentPrice) || 0;
+            if (old > 0 && Math.abs(q.price / old - 1) * 100 > MAX_JUMP_PCT) {
+              throw new Error(`ราคา ${q.price} ต่างจากเดิม (${old}) เกิน ${MAX_JUMP_PCT}% — ไม่อัปเดตอัตโนมัติ ตรวจสอบ symbol/proj_id`);
+            }
+            a.currentPrice = q.price;
+            a.priceNote = q.dateOnly ? `${q.source} · ${thDate(q.when)}` : `${q.source} · ${thStamp(q.when)}`;
+            okCount++;
+            log.push({ ok: true, text: `${a.ticker} — ${a.currency === "USD" ? "$" : "฿"}${q.price} (${a.priceNote})${q.cls ? ` · ชนิด ${q.cls}` : ""}${q.meta ? ` · ${q.meta}` : ""}${q.stale ? " ⚠ SEC ยังไม่มี NAV ใหม่กว่านี้" : ""}` });
+          } catch (e) {
+            if (e.skipInfo) {
+              tryCount--;
+              skipCount++;
+              log.push({ ok: "warn", text: `${a.ticker} — ${e.message}` });
+            } else {
+              log.push({ ok: false, text: `${a.ticker} — ไม่อัปเดต (คงราคาเดิม): ${e.message}` });
+            }
+          }
+        });
+
+        if (state.settings.updateFx) {
+          tryCount++;
+          try {
+            const fx = await fetchFx();
+            state.fxRate = Number(fx.rate.toFixed(2));
+            document.getElementById("fxRateInput").value = state.fxRate.toFixed(2);
+            okCount++;
+            log.push({ ok: true, text: `USD/THB — ${state.fxRate.toFixed(2)} (${fx.source})` });
+          } catch (e) {
+            log.push({ ok: false, text: `USD/THB — ไม่อัปเดต (คงอัตราเดิม): ${e.message}` });
+          }
+        }
+
+        const failed = tryCount - okCount;
+        if (okCount > 0) {
+          state.lastUpdate = {
+            text: `${thStamp()} (สำเร็จ ${okCount}/${tryCount} รายการ${failed ? " — มีรายการที่ไม่สำเร็จ" : ""}${skipCount ? ` · NAV กองทุนไทย ${skipCount} กอง ยังไม่มีข้อมูลใหม่จาก SEC` : ""})`,
+            level: (failed || skipCount) ? "warn" : "ok"
+          };
+        }
+        const rank = l => (l.ok === false ? 0 : l.ok === "warn" ? 1 : 2);
+        log.sort((x, y) => rank(x) - rank(y));
+        renderUpdateLog(log);
+        if ((failed || skipCount) && !silent) document.getElementById("liveSettings").open = true;
+        saveState();
+        renderTimestamp();
+        renderDashboard();
+        if (!silent) {
+          if (tryCount === 0) showFeedback("formStatus", "ไม่มีรายการที่ต้องดึงราคา", true);
+          else showFeedback("formStatus", failed ? `อัปเดตสำเร็จ ${okCount}/${tryCount} — ดูรายละเอียดในส่วนตั้งค่า` : skipCount ? `อัปเดตสำเร็จ ${okCount} รายการ · NAV กองทุนไทย ${skipCount} กอง SEC ยังไม่มีข้อมูลใหม่` : `อัปเดตราคาสำเร็จครบ ${okCount} รายการ`, failed > 0 && okCount === 0);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.style.opacity = "1";
+        label.textContent = origLabel;
+        updating = false;
+      }
+    }
+
+    document.getElementById("btnAiUpdate").addEventListener("click", () => refreshPrices("all", false));
+
+    // ---- Settings UI
+    function fillSettingsInputs() {
+      const st = state.settings;
+      document.getElementById("setFinnhubKey").value = st.finnhubKey || "";
+      document.getElementById("setSecKey").value = st.secKey || "";
+      document.getElementById("setProxy").value = st.proxy || "";
+      document.getElementById("setAutoMin").value = String(st.autoMin || 0);
+      document.getElementById("setUpdateFx").checked = st.updateFx !== false;
+    }
+
+    function readSettingsInputs() {
+      state.settings = {
+        finnhubKey: document.getElementById("setFinnhubKey").value.trim(),
+        secKey: document.getElementById("setSecKey").value.trim(),
+        proxy: document.getElementById("setProxy").value.trim(),
+        autoMin: Number(document.getElementById("setAutoMin").value) || 0,
+        updateFx: document.getElementById("setUpdateFx").checked
+      };
+    }
+
+    function applyAutoRefresh() {
+      if (autoTimer) clearInterval(autoTimer);
+      autoTimer = null;
+      const m = Number(state.settings.autoMin) || 0;
+      if (m > 0) {
+        autoTimer = setInterval(() => { if (!document.hidden) refreshPrices("market", true); }, m * 60000);
+      }
+    }
+
+    document.getElementById("btnSaveSettings").addEventListener("click", () => {
+      readSettingsInputs();
+      saveState();
+      applyAutoRefresh();
+      showFeedback("settingsStatus", "บันทึกการตั้งค่าแล้ว");
+    });
+
+    document.getElementById("btnFindProjIds").addEventListener("click", async () => {
+      readSettingsInputs();
+      saveState();
+      const btn = document.getElementById("btnFindProjIds");
+      btn.disabled = true;
+      try {
+        const r = await findProjIds((page, got, want) => {
+          showFeedback("settingsStatus", `กำลังค้นหา… หน้า ${page} (พบ ${got}/${want})`);
+        }, false);
+        const msg = r.missing.length
+          ? `พบ ${r.found} กองทุน · ไม่พบ: ${r.missing.join(", ")} (ลองเปลี่ยน Ticker ให้ตรงชื่อย่อ SEC เช่นตัดวงเล็บออก หรือกรอก proj_id เอง)`
+          : `พบ proj_id ครบ ${r.found} กองทุน (${r.detail.join(" · ")})`;
+        showFeedback("settingsStatus", msg, r.missing.length > 0);
+      } catch (e) {
+        showFeedback("settingsStatus", `ค้นหาไม่สำเร็จ: ${e.message}`, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+
+    // Reset to Baseline (2 Dec 2569)
+    document.getElementById("btnResetBaseline").addEventListener("click", () => {
+      if (!confirm("รีเซ็ตกลับเป็นข้อมูลตั้งต้น 2 ธ.ค. 69 ?\nรายการที่เพิ่ม/แก้ไขไว้จะหายทั้งหมด")) return;
+      state.assets = JSON.parse(JSON.stringify(BASELINE_PORTFOLIO));
+      state.lastUpdate = null;
+      state.fxRate = DEFAULT_FX_RATE;
+      state.activeView = "ALL";
+      document.getElementById("fxRateInput").value = DEFAULT_FX_RATE.toFixed(2);
+      
+      // Reset active view tab UI
+      document.querySelectorAll("#portfolioViewTabs .seg-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-view") === "ALL");
+      });
+
+      renderTimestamp();
+
+      saveState();
+      renderDashboard();
+    });
+
+    // Table Sorting
+    document.querySelectorAll("#portfolioTable thead th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const field = th.getAttribute("data-sort");
+        if (state.sortField === field) {
+          state.sortAsc = !state.sortAsc;
+        } else {
+          state.sortField = field;
+          state.sortAsc = field === "ticker" || field === "type";
+        }
+        renderDashboard();
+      });
+    });
+
+    // Filter by Type
+    document.querySelectorAll("#filterTypeGroup .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#filterTypeGroup .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filterType = btn.getAttribute("data-filter");
+        renderDashboard();
+      });
+    });
+
+    // Search Input
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      renderDashboard();
+    });
+
+    // Inline Price / Quantity Change & Edit / Delete in Table
+    document.getElementById("portfolioTableBody").addEventListener("input", (e) => {
+      if (e.target.getAttribute("data-action") === "inline-qty") formatQtyInput(e.target);
+    });
+
+    document.getElementById("portfolioTableBody").addEventListener("change", (e) => {
+      const target = e.target;
+      const id = target.getAttribute("data-id");
+      const action = target.getAttribute("data-action");
+      if (!id || !action) return;
+
+      const asset = state.assets.find(a => a.id === id);
+      if (!asset) return;
+
+      const val = action === "inline-qty" ? parseQty(target.value) : parseFloat(target.value);
+      if (isNaN(val) || val < 0) return;
+
+      if (action === "inline-price") {
+        asset.currentPrice = val;
+        asset.priceNote = `กรอกเอง · ${thStamp()}`;
+      } else if (action === "inline-qty" && val > 0) {
+        asset.quantity = val;
+      }
+      saveState();
+      renderDashboard();
+    });
+
+    document.getElementById("portfolioTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.getAttribute("data-action");
+      const id = btn.getAttribute("data-id");
+      const asset = state.assets.find(a => a.id === id);
+      if (!asset) return;
+
+      if (action === "delete") {
+        if (!confirm(`ลบ ${asset.ticker} ออกจากพอร์ต ?`)) return;
+        state.assets = state.assets.filter(a => a.id !== id);
+        saveState();
+        renderDashboard();
+      } else if (action === "edit") {
+        document.getElementById("editAssetId").value = asset.id;
+        document.getElementById("inputTicker").value = asset.ticker;
+        document.getElementById("inputType").value = asset.type;
+        document.getElementById("inputCurrency").value = asset.currency;
+        document.getElementById("inputQuantity").value = fmtQty(asset.quantity);
+        document.getElementById("inputAvgCost").value = asset.avgCost;
+        document.getElementById("inputCurrentPrice").value = asset.currentPrice;
+        document.getElementById("inputSubCategory").value = asset.subCategory || "";
+        document.getElementById("inputPriceProvider").value = asset.priceProvider || "auto";
+        document.getElementById("inputPriceSymbol").value = asset.priceSymbol || "";
+        document.getElementById("formTitle").textContent = `แก้ไขข้อมูลสินทรัพย์: ${asset.ticker}`;
+        document.getElementById("btnCancelEdit").style.display = "inline-flex";
+        document.getElementById("assetForm").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+
+    // Auto-select currency when picking Type
+    document.getElementById("inputType").addEventListener("change", (e) => {
+      if (e.target.value === "ETF (ต่างประเทศ)") {
+        document.getElementById("inputCurrency").value = "USD";
+      } else if (e.target.value === "กองทุนไทย") {
+        document.getElementById("inputCurrency").value = "THB";
+      }
+    });
+
+    document.getElementById("inputQuantity").addEventListener("input", (e) => formatQtyInput(e.target));
+
+    document.getElementById("btnCancelEdit").addEventListener("click", () => {
+      resetAssetForm();
+    });
+
+    function resetAssetForm() {
+      document.getElementById("assetForm").reset();
+      document.getElementById("editAssetId").value = "";
+      document.getElementById("formTitle").textContent = "เพิ่ม / อัปเดตสินทรัพย์แบบเรียลไทม์";
+      document.getElementById("btnCancelEdit").style.display = "none";
+    }
+
+    // Add / Update Asset Form Submit
+    document.getElementById("assetForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("editAssetId").value;
+      const ticker = document.getElementById("inputTicker").value.trim();
+      const type = document.getElementById("inputType").value;
+      const currency = document.getElementById("inputCurrency").value;
+      const quantity = parseQty(document.getElementById("inputQuantity").value);
+      const avgCost = parseFloat(document.getElementById("inputAvgCost").value);
+      const currentPrice = parseFloat(document.getElementById("inputCurrentPrice").value);
+      const subCategory = document.getElementById("inputSubCategory").value.trim();
+      const priceProvider = document.getElementById("inputPriceProvider").value;
+      const priceSymbol = document.getElementById("inputPriceSymbol").value.trim();
+
+      if (!ticker || isNaN(quantity) || quantity <= 0 || isNaN(avgCost) || avgCost < 0 || isNaN(currentPrice) || currentPrice < 0) {
+        showFeedback("formStatus", "กรุณากรอกข้อมูลตัวเลขให้ครบถ้วนและถูกต้อง", true);
+        return;
+      }
+
+      if (editId) {
+        const existing = state.assets.find(a => a.id === editId);
+        if (existing) {
+          existing.ticker = ticker;
+          existing.type = type;
+          existing.currency = currency;
+          existing.quantity = quantity;
+          existing.avgCost = avgCost;
+          existing.currentPrice = currentPrice;
+          existing.subCategory = subCategory || type;
+          existing.priceProvider = priceProvider;
+          existing.priceSymbol = priceSymbol;
+          existing.priceNote = `กรอกเอง · ${thStamp()}`;
+        }
+        showFeedback("formStatus", `อัปเดต ${ticker} เรียบร้อยแล้ว`);
+      } else {
+        // Check if ticker already exists
+        const existingByTicker = state.assets.find(a => a.ticker.toLowerCase() === ticker.toLowerCase());
+        if (existingByTicker) {
+          existingByTicker.type = type;
+          existingByTicker.currency = currency;
+          existingByTicker.quantity = quantity;
+          existingByTicker.avgCost = avgCost;
+          existingByTicker.currentPrice = currentPrice;
+          if (subCategory) existingByTicker.subCategory = subCategory;
+          existingByTicker.priceProvider = priceProvider;
+          existingByTicker.priceSymbol = priceSymbol;
+          existingByTicker.priceNote = `กรอกเอง · ${thStamp()}`;
+          showFeedback("formStatus", `${ticker} มีอยู่แล้ว — เขียนทับด้วยข้อมูลใหม่เรียบร้อย`);
+        } else {
+          state.assets.push({
+            id: "asset-" + Date.now(),
+            ticker,
+            type,
+            subCategory: subCategory || type,
+            currency,
+            quantity,
+            avgCost,
+            currentPrice,
+            priceProvider,
+            priceSymbol,
+            priceNote: `กรอกเอง · ${thStamp()}`
+          });
+          showFeedback("formStatus", `เพิ่ม ${ticker} เข้าพอร์ตเรียบร้อยแล้ว`);
+        }
+      }
+
+      resetAssetForm();
+      saveState();
+      renderDashboard();
+    });
+
+    // ============================================================================
+    // 8. CSV IMPORT/EXPORT & IMAGE UPLOADS
+    // ============================================================================
+    function csvEscape(v) {
+      const t = String(v === undefined || v === null ? "" : v);
+      return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+    }
+
+    function splitCsvLine(line) {
+      const out = [];
+      let cur = "";
+      let inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (inQ) {
+          if (c === '"') {
+            if (line[i + 1] === '"') { cur += '"'; i++; } else { inQ = false; }
+          } else { cur += c; }
+        } else if (c === '"') { inQ = true; }
+        else if (c === ",") { out.push(cur.trim()); cur = ""; }
+        else { cur += c; }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    document.getElementById("btnFillCurrentCsv").addEventListener("click", () => {
+      const header = "Ticker,ประเภท,จำนวนหุ้น,ต้นทุนเฉลี่ย,ราคาปัจจุบัน,สกุลเงิน,หมวดหมู่ย่อย,แหล่งราคา,Symbol";
+      // ไม่ปัดเศษ เพื่อให้ export แล้ว import กลับได้ค่าเดิมทุกหลัก
+      const lines = state.assets.map(a => [
+        a.ticker, a.type, a.quantity, a.avgCost, a.currentPrice, a.currency,
+        a.subCategory || "", a.priceProvider || "auto", a.priceSymbol || ""
+      ].map(csvEscape).join(","));
+      document.getElementById("csvTextarea").value = [header, ...lines].join("\n");
+      showFeedback("csvStatus", "ดึงข้อมูลพอร์ตปัจจุบันลงช่อง CSV แล้ว");
+    });
+
+    function parseCsvInput(replaceExisting) {
+      const raw = document.getElementById("csvTextarea").value.replace(/^\uFEFF/, "").trim();
+      if (!raw) {
+        showFeedback("csvStatus", "กรุณาวางข้อมูล CSV ก่อนกดนำเข้า", true);
+        return;
+      }
+
+      if (replaceExisting && !confirm("การนำเข้าแบบ 'แทนที่' จะลบรายการเดิมทั้งหมด ต้องการดำเนินการต่อหรือไม่ ?")) return;
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsedItems = [];
+      const validProviders = ["auto", "finnhub", "yahoo", "sec", "manual"];
+
+      lines.forEach((line, idx) => {
+        const parts = splitCsvLine(line);
+        if (parts.length < 5) return;
+        if (idx === 0 && (parts[0].toLowerCase().includes("ticker") || parts[0].includes("ชื่อสินทรัพย์"))) {
+          return;
+        }
+        const ticker = parts[0];
+        const type = normalizeType(parts[1]);
+        const qty = parseFloat(parts[2]);
+        const avgCost = parseFloat(parts[3]);
+        const currentPrice = parseFloat(parts[4]);
+        let ccy = (parts[5] || "").toUpperCase();
+
+        if (!ticker || isNaN(qty) || isNaN(avgCost) || isNaN(currentPrice)) return;
+
+        if (ccy !== "USD" && ccy !== "THB") {
+          ccy = type === "ETF (ต่างประเทศ)" ? "USD" : "THB";
+        }
+        const provider = validProviders.includes((parts[7] || "").toLowerCase()) ? parts[7].toLowerCase() : "auto";
+
+        parsedItems.push({
+          id: "csv-" + Date.now() + "-" + idx,
+          ticker,
+          type,
+          subCategory: parts[6] || type,
+          currency: ccy,
+          quantity: qty,
+          avgCost,
+          currentPrice,
+          priceProvider: provider,
+          priceSymbol: parts[8] || "",
+          priceNote: "นำเข้าจาก CSV"
+        });
+      });
+
+      if (parsedItems.length === 0) {
+        showFeedback("csvStatus", "ไม่พบแถวข้อมูลที่ถูกต้อง (ต้องมีอย่างน้อย 5 คอลัมน์คั่นด้วยจุลภาค)", true);
+        return;
+      }
+
+      if (replaceExisting) {
+        state.assets = parsedItems;
+      } else {
+        parsedItems.forEach(item => {
+          const found = state.assets.find(a => a.ticker.toLowerCase() === item.ticker.toLowerCase());
+          if (found) {
+            Object.assign(found, {
+              type: item.type, subCategory: item.subCategory, quantity: item.quantity,
+              avgCost: item.avgCost, currentPrice: item.currentPrice, currency: item.currency,
+              priceProvider: item.priceProvider, priceSymbol: item.priceSymbol, priceNote: item.priceNote
+            });
+          } else {
+            state.assets.push(item);
+          }
+        });
+      }
+
+      saveState();
+      renderDashboard();
+      showFeedback("csvStatus", `นำเข้าสำเร็จ ${parsedItems.length} รายการ`);
+    }
+
+    document.getElementById("btnImportCsvReplace").addEventListener("click", () => parseCsvInput(true));
+    document.getElementById("btnImportCsvMerge").addEventListener("click", () => parseCsvInput(false));
+
+    // ============================================================================
+    // 9. INITIALIZE APP
+    // ============================================================================
+    loadInitialState();
+    document.getElementById("fxRateInput").value = state.fxRate.toFixed(2);
+    document.getElementById("btnCcyTHB").classList.toggle("active", state.displayCurrency === "THB");
+    document.getElementById("btnCcyUSD").classList.toggle("active", state.displayCurrency === "USD");
+    renderTimestamp();
+    fillSettingsInputs();
+    applyAutoRefresh();
+    
+    // Sync view tabs UI state
+    document.querySelectorAll("#portfolioViewTabs .seg-btn").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-view") === state.activeView);
+    });
+
+    renderDashboard();
+  </script>
+</body>
+</html>
