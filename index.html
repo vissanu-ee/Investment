@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Investment Portfolio Dashboard — ข้อมูล ณ วันที่ 2 ธ.ค. 2569</title>
+  <title>Investment Portfolio Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -704,10 +704,9 @@
         <div>
           <div class="brand-title">
             Investment Portfolio Dashboard
-            <span class="badge badge-type-thai" style="font-size: 0.72rem;">ณ วันที่ 2 ธ.ค. 2569</span>
           </div>
           <div class="brand-subtitle">
-            <span>ข้อมูลพอร์ตจริงจากภาพถ่ายหน้าจอ: กองทุนรวมไทย (4 กองทุน) &amp; ETF ต่างประเทศ (4 สินทรัพย์)</span>
+            <span id="portfolioSummaryText">กองทุนรวมไทย &amp; ETF ต่างประเทศ</span>
             <span class="fx-pill" title="อัตราแลกเปลี่ยนอ้างอิงจากภาพพอร์ต ETF ณ 2 ธ.ค. 69 (ปรับแก้ได้)">
               1 USD =
               <input type="number" id="fxRateInput" class="fx-input" value="33.92" step="0.01" min="1" aria-label="อัตราแลกเปลี่ยน USD เป็น THB">
@@ -716,6 +715,7 @@
             <span id="lastUpdatedTimestamp" style="color: var(--brand); font-weight: 500; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 4px; background: rgba(56,189,248,0.12); padding: 2px 8px; border-radius: 6px;" title="เวลาอัปเดตราคาตลาดล่าสุด">
               🕒 อัปเดตล่าสุด: 2 ธ.ค. 2569 09:35 น. (พอร์ตตั้งต้น)
             </span>
+            <span id="storageWarn" style="display:none;color:var(--warning);font-weight:500;font-size:0.8rem;background:rgba(245,158,11,0.15);padding:2px 8px;border-radius:6px;"></span>
           </div>
         </div>
       </div>
@@ -904,6 +904,13 @@
           <button type="button" class="btn btn-secondary" id="btnSaveSettings">บันทึกการตั้งค่า</button>
           <button type="button" class="btn btn-secondary" id="btnFindProjIds" title="ค้นหารหัสโครงการ SEC (proj_id) ของกองทุนไทยทุกตัวจากชื่อย่อ">ค้นหา proj_id กองทุนไทยอัตโนมัติ</button>
           <span id="settingsStatus" class="status-msg"></span>
+        </div>
+        <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-3);align-items:center;">
+          <button type="button" class="btn btn-secondary" id="btnExportBackup" title="ดาวน์โหลดข้อมูลพอร์ตและการตั้งค่าเป็นไฟล์ .json">สำรองข้อมูล (.json)</button>
+          <button type="button" class="btn btn-secondary" id="btnCopyBackup" title="คัดลอกข้อมูลสำรองไปคลิปบอร์ด (ใช้เมื่อแอปดาวน์โหลดไฟล์ไม่ได้)">คัดลอกข้อมูลสำรอง</button>
+          <button type="button" class="btn btn-secondary" id="btnImportBackup">กู้คืนจากไฟล์สำรอง</button>
+          <input type="file" id="importBackupFile" accept=".json,application/json" style="display:none;">
+          <span id="backupStatus" class="status-msg"></span>
         </div>
         <div id="updateLog" style="margin-top:var(--space-3);font-size:0.82rem;color:var(--ink-secondary);display:none;"></div>
       </details>
@@ -1193,45 +1200,126 @@
       settings: { finnhubKey: "", secKey: "", proxy: "", autoMin: 0, updateFx: true }
     };
 
+    // ---- Storage: localStorage + IndexedDB (สำรองซ้ำ) เพื่อให้ข้อมูลไม่หายในเบราว์เซอร์ของแอป
+    const IDB_NAME = "portfolio_dashboard_db";
+    const IDB_STORE = "kv";
+    let savedSinceLoad = false;
+
+    function idbOpen() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("no indexedDB"));
+        const r = indexedDB.open(IDB_NAME, 1);
+        r.onupgradeneeded = () => r.result.createObjectStore(IDB_STORE);
+        r.onsuccess = () => resolve(r.result);
+        r.onerror = () => reject(r.error);
+        r.onblocked = () => reject(new Error("blocked"));
+      });
+    }
+    async function idbSet(key, value) {
+      const db = await idbOpen();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(value, key);
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+      });
+    }
+    async function idbGet(key) {
+      const db = await idbOpen();
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => { db.close(); resolve(req.result); };
+        req.onerror = () => { db.close(); reject(req.error); };
+      });
+    }
+
+    function snapshotState() {
+      return {
+        savedAt: Date.now(),
+        assets: state.assets,
+        fxRate: state.fxRate,
+        activeView: state.activeView,
+        displayCurrency: state.displayCurrency,
+        lastUpdate: state.lastUpdate,
+        projIdCache: state.projIdCache,
+        settings: state.settings
+      };
+    }
+
+    // ใส่ข้อมูลที่อ่านได้ลง state — คืน true เมื่อข้อมูลใช้ได้
+    function applyParsed(parsed) {
+      if (!parsed || !Array.isArray(parsed.assets)) return false;   // พอร์ตว่างที่ผู้ใช้ลบเองก็ต้องจำไว้
+      state.assets = parsed.assets;
+      state.fxRate = Number(parsed.fxRate) || DEFAULT_FX_RATE;
+      state.activeView = parsed.activeView || "ALL";
+      state.displayCurrency = parsed.displayCurrency === "USD" ? "USD" : "THB";
+      state.lastUpdate = parsed.lastUpdate || null;
+      state.projIdCache = parsed.projIdCache || {};
+      if (parsed.settings) state.settings = Object.assign({}, state.settings, parsed.settings);
+      return true;
+    }
+
+    let lsSavedAt = 0;
     function loadInitialState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.assets)) {   // พอร์ตว่างที่ผู้ใช้ลบเองก็ต้องจำไว้
-            state.assets = parsed.assets;
-            state.fxRate = Number(parsed.fxRate) || DEFAULT_FX_RATE;
-            state.activeView = parsed.activeView || "ALL";
-            state.displayCurrency = parsed.displayCurrency === "USD" ? "USD" : "THB";
-            state.lastUpdate = parsed.lastUpdate || null;
-            state.projIdCache = parsed.projIdCache || {};
-            if (parsed.settings) state.settings = Object.assign({}, state.settings, parsed.settings);
-            return;
-          }
+          if (applyParsed(parsed)) { lsSavedAt = Number(parsed.savedAt) || 0; return; }
         }
       } catch (e) {
-        // Fallback to in-memory baseline
+        // localStorage ใช้ไม่ได้ → ลองกู้จาก IndexedDB ภายหลัง
       }
       state.assets = JSON.parse(JSON.stringify(BASELINE_PORTFOLIO));
       state.fxRate = DEFAULT_FX_RATE;
       state.activeView = "ALL";
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          assets: state.assets,
-          fxRate: state.fxRate,
-          activeView: state.activeView,
-          displayCurrency: state.displayCurrency,
-          lastUpdate: state.lastUpdate,
-          projIdCache: state.projIdCache,
-          settings: state.settings
-        }));
-      } catch (e) {
-        // Ignore sandbox errors
-      }
+    function setStorageWarn(msg) {
+      const el = document.getElementById("storageWarn");
+      if (!el) return;
+      el.textContent = msg ? "⚠ " + msg : "";
+      el.style.display = msg ? "inline-flex" : "none";
     }
+
+    function saveState() {
+      savedSinceLoad = true;
+      const json = JSON.stringify(snapshotState());
+      let lsOk = false;
+      try {
+        localStorage.setItem(STORAGE_KEY, json);
+        lsOk = localStorage.getItem(STORAGE_KEY) === json;   // อ่านกลับมายืนยันว่าเขียนได้จริง
+      } catch (e) { lsOk = false; }
+      idbSet(STORAGE_KEY, json).then(() => {
+        setStorageWarn("");
+      }).catch(() => {
+        if (!lsOk) setStorageWarn("เบราว์เซอร์นี้ไม่เก็บข้อมูลถาวร — ใช้ปุ่ม “สำรองข้อมูล” ในส่วนตั้งค่า หรือเปิดด้วย Chrome/Safari");
+      });
+    }
+
+    // ถ้า localStorage ว่าง/เก่ากว่า แต่ IndexedDB มีข้อมูลใหม่กว่า → กู้คืนมาใช้
+    async function restoreFromIdbIfNewer() {
+      try {
+        const raw = await idbGet(STORAGE_KEY);
+        if (!raw || savedSinceLoad) return;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.assets)) return;
+        if ((Number(parsed.savedAt) || 0) <= lsSavedAt) return;
+        applyParsed(parsed);
+        syncUiFromState();
+      } catch (e) { /* ไม่มีข้อมูลสำรอง */ }
+    }
+
+    // บันทึกทันทีเมื่อปิด/สลับแอป (ในแอปบนมือถือ เหตุการณ์ปิดหน้าไม่เสถียร)
+    function flushOnHide() {
+      const ae = document.activeElement;
+      if (ae && ae.matches && ae.matches('[data-action^="inline-"]')) {
+        ae.dispatchEvent(new Event("change", { bubbles: true }));   // commit ช่องที่ยังพิมพ์ค้างอยู่
+      }
+      saveState();
+    }
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushOnHide(); });
+    window.addEventListener("pagehide", flushOnHide);
 
     // ---- Thai date/time helpers
     const TH_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
@@ -1653,6 +1741,11 @@
 
       // 2. Main Stat Updates
       document.getElementById("kpiAssetCountBadge").textContent = `${data.rows.length} สินทรัพย์`;
+      const nThai = data.allRows.filter(r => r.type === "กองทุนไทย").length;
+      const nEtf = data.allRows.filter(r => r.type === "ETF (ต่างประเทศ)").length;
+      const nOther = data.allRows.length - nThai - nEtf;
+      document.getElementById("portfolioSummaryText").textContent =
+        `กองทุนรวมไทย (${nThai} กองทุน) & ETF ต่างประเทศ (${nEtf} สินทรัพย์)` + (nOther > 0 ? ` & อื่น ๆ (${nOther})` : "");
       document.getElementById("kpiTotalValue").textContent = formatMoney(data.totalValDisplay, ccy);
       const totalValAlt = convertAmount(data.totalValDisplay, ccy, altCcy);
       document.getElementById("kpiTotalValueSecondary").textContent = `≈ ${formatMoney(totalValAlt, altCcy)} ${altCcy}`;
@@ -1679,7 +1772,7 @@
       // Best performer
       if (data.rows.length > 0) {
         const best = [...data.rows].sort((a, b) => b.plAmount - a.plAmount)[0];
-        document.getElementById("kpiBestAssetText").textContent = `ทำกำไรสูงสุดในหน้านี้: ${best.ticker} (${formatPercent(best.plPct)})`;
+        document.getElementById("kpiBestAssetText").textContent = best.plAmount > 0 ? `ทำกำไรสูงสุดในหน้านี้: ${best.ticker} (${formatPercent(best.plPct)})` : `ไม่มีรายการที่กำไรในหน้านี้ (ดีที่สุด: ${best.ticker} ${formatPercent(best.plPct)})`;
       } else {
         document.getElementById("kpiBestAssetText").textContent = "-";
       }
@@ -2704,20 +2797,80 @@
     // ============================================================================
     // 9. INITIALIZE APP
     // ============================================================================
-    loadInitialState();
-    document.getElementById("fxRateInput").value = state.fxRate.toFixed(2);
-    document.getElementById("btnCcyTHB").classList.toggle("active", state.displayCurrency === "THB");
-    document.getElementById("btnCcyUSD").classList.toggle("active", state.displayCurrency === "USD");
-    renderTimestamp();
-    fillSettingsInputs();
-    applyAutoRefresh();
-    
-    // Sync view tabs UI state
-    document.querySelectorAll("#portfolioViewTabs .seg-btn").forEach(b => {
-      b.classList.toggle("active", b.getAttribute("data-view") === state.activeView);
+    function syncUiFromState() {
+      document.getElementById("fxRateInput").value = state.fxRate.toFixed(2);
+      document.getElementById("btnCcyTHB").classList.toggle("active", state.displayCurrency === "THB");
+      document.getElementById("btnCcyUSD").classList.toggle("active", state.displayCurrency === "USD");
+      renderTimestamp();
+      fillSettingsInputs();
+      applyAutoRefresh();
+      document.querySelectorAll("#portfolioViewTabs .seg-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-view") === state.activeView);
+      });
+      renderDashboard();
+    }
+
+    // ---- Backup / Restore
+    function backupJson() { return JSON.stringify(snapshotState(), null, 2); }
+
+    document.getElementById("btnExportBackup").addEventListener("click", () => {
+      try {
+        const blob = new Blob([backupJson()], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showFeedback("backupStatus", "สร้างไฟล์สำรองแล้ว (ถ้าไม่มีไฟล์ขึ้น ให้ใช้ปุ่ม “คัดลอกข้อมูลสำรอง”)");
+      } catch (e) {
+        showFeedback("backupStatus", "ดาวน์โหลดไม่ได้: " + e.message, true);
+      }
     });
 
-    renderDashboard();
+    document.getElementById("btnCopyBackup").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(backupJson());
+        showFeedback("backupStatus", "คัดลอกข้อมูลสำรองแล้ว — นำไปวางเก็บในโน้ต/แชตของตัวเอง");
+      } catch (e) {
+        showFeedback("backupStatus", "คัดลอกไม่ได้ในเบราว์เซอร์นี้ — ลองปุ่ม “สำรองข้อมูล (.json)”", true);
+      }
+    });
+
+    document.getElementById("btnImportBackup").addEventListener("click", () => document.getElementById("importBackupFile").click());
+    document.getElementById("importBackupFile").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed.assets) || parsed.assets.some(a => !a || typeof a.ticker !== "string")) throw new Error("รูปแบบไฟล์ไม่ถูกต้อง");
+          if (!confirm(`กู้คืนข้อมูล ${parsed.assets.length} รายการจากไฟล์สำรอง?\nข้อมูลปัจจุบันจะถูกแทนที่`)) return;
+          applyParsed(parsed);
+          saveState();
+          syncUiFromState();
+          showFeedback("backupStatus", "กู้คืนข้อมูลสำเร็จ");
+        } catch (err) {
+          showFeedback("backupStatus", "กู้คืนไม่สำเร็จ: " + err.message, true);
+        }
+      };
+      reader.onerror = () => showFeedback("backupStatus", "อ่านไฟล์ไม่ได้", true);
+      reader.readAsText(f);
+    });
+
+    loadInitialState();
+    syncUiFromState();
+    restoreFromIdbIfNewer();
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
+    // ตรวจทันทีว่าเบราว์เซอร์นี้เก็บข้อมูลได้หรือไม่ (ไม่เขียนทับข้อมูลเดิม)
+    (async () => {
+      let ok = true;
+      try { localStorage.setItem("__t", "1"); ok = localStorage.getItem("__t") === "1"; localStorage.removeItem("__t"); } catch (e) { ok = false; }
+      if (!ok) { try { await idbOpen(); ok = true; } catch (e) { ok = false; } }
+      if (!ok) setStorageWarn("เบราว์เซอร์นี้ไม่เก็บข้อมูลถาวร — ใช้ปุ่ม “สำรองข้อมูล” ในส่วนตั้งค่า หรือเปิดด้วย Chrome/Safari");
+    })();
   </script>
 </body>
 </html>
